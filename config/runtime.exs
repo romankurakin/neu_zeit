@@ -47,6 +47,47 @@ if config_env() == :prod do
 
   config :neu_zeit, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # Without API_TOKEN the API answers every request with 401. Without
+  # ADMIN_EMAIL nobody signs in.
+  config :neu_zeit,
+    api_token: System.get_env("API_TOKEN"),
+    admin_email: System.get_env("ADMIN_EMAIL"),
+    mail_from: System.get_env("MAIL_FROM") || System.get_env("SMTP_USERNAME")
+
+  # Port 465 opens TLS at once; other ports, usually 587, upgrade with STARTTLS.
+  # Without SMTP_HOST no letter is sent; bin/sign-in-link prints a link instead.
+  if smtp_host = System.get_env("SMTP_HOST") do
+    smtp_port = String.to_integer(System.get_env("SMTP_PORT", "587"))
+
+    tls_options = [
+      versions: [:"tlsv1.2", :"tlsv1.3"],
+      verify: :verify_peer,
+      cacerts: :public_key.cacerts_get(),
+      server_name_indication: String.to_charlist(smtp_host),
+      depth: 99,
+      customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
+    ]
+
+    tls =
+      if smtp_port == 465,
+        do: [ssl: true, sockopts: tls_options],
+        else: [ssl: false, tls: :always, tls_options: tls_options]
+
+    config :neu_zeit,
+           NeuZeit.Mailer,
+           [
+             adapter: Swoosh.Adapters.SMTP,
+             relay: smtp_host,
+             port: smtp_port,
+             username: System.get_env("SMTP_USERNAME"),
+             password: System.get_env("SMTP_PASSWORD"),
+             auth: :always,
+             retries: 1
+           ] ++ tls
+  else
+    config :neu_zeit, NeuZeit.Mailer, adapter: NeuZeit.Mailer.Unconfigured
+  end
+
   config :neu_zeit, NeuZeitWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [

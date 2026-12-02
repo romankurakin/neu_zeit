@@ -16,6 +16,8 @@ docker compose up --build --wait --wait-timeout 600 application
 
 Open [localhost:4000](http://localhost:4000). [Components](http://localhost:4000/dev/storybook).
 
+The interface asks the administrator to sign in; there are no passwords. Enter `admin@example.com` on the sign-in page and open the link from the letter at [localhost:4000/dev/mailbox](http://localhost:4000/dev/mailbox). The account page adds passkeys, which sign in without a letter. Set `ADMIN_EMAIL` in the container's environment for another address. API requests send `Authorization: Bearer dev` in development.
+
 ```sh
 docker compose exec application console                     # IEx on the running server
 docker compose exec application bash                        # Container shell
@@ -50,7 +52,7 @@ docker compose exec application mix npm.install # Update npm.lock after package.
 
 ## Deployment
 
-Copy `.env.example` to `.env`. Set the domain and secrets. Configure an HTTPS proxy to forward the host and protocol to `127.0.0.1:4000`.
+Copy `.env.example` to `.env`. Set the domain, secrets, the administrator's address in `ADMIN_EMAIL` and SMTP for sign-in letters. Configure an HTTPS proxy to forward the host and protocol to `127.0.0.1:4000`. Passkeys work only over HTTPS on the domain in `PHX_HOST`; a passkey created for one domain does not sign in on another.
 
 ```sh
 docker compose -f compose.prod.yaml build application
@@ -59,9 +61,17 @@ docker compose -f compose.prod.yaml run --rm migrate && \
   docker compose -f compose.prod.yaml up -d application
 ```
 
+Without SMTP, or when a letter does not arrive, print a sign-in link for `ADMIN_EMAIL` on the server:
+
+```sh
+docker compose -f compose.prod.yaml exec application bin/sign-in-link
+```
+
+`/api` requires `Authorization: Bearer` with the `API_TOKEN` from `.env`; without it the API answers 401 to every request. A 401 names the scheme in `WWW-Authenticate`.
+
 `GET /health` answers 200 when the application can query PostgreSQL and 503 when it cannot. Compose health checks use it.
 
-The log records every request except health checks with its duration, and every solver run with its outcome and duration.
+The log records every request except health checks and sign-in links with its duration, and every solver run with its outcome and duration.
 
 ## Oracle demonstration host
 

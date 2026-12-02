@@ -3,11 +3,13 @@ defmodule NeuZeitWeb.Endpoint do
 
   # Session cookies are signed but not encrypted. Their contents can be read.
   # Set `:encryption_salt` to encrypt them.
+  # NeuZeitWeb.Auth also checks the sign-in time stored in the cookie.
   @session_options [
     store: :cookie,
     key: "_neu_zeit_key",
     signing_salt: "7y4+3vEJ",
-    same_site: "Lax"
+    same_site: "Lax",
+    max_age: 14 * 24 * 60 * 60
   ]
 
   socket "/live", Phoenix.LiveView.Socket,
@@ -55,7 +57,9 @@ defmodule NeuZeitWeb.Endpoint do
 
   # Container health checks call /health every few seconds. Keep them out of
   # the request log. A failed check logs its own warning.
+  # A sign-in link path holds a token that would sign its reader in.
   @doc false
   def log_level(%{path_info: ["health"]}), do: false
+  def log_level(%{path_info: ["sign-in", "link", _token]}), do: false
   def log_level(_conn), do: :info
 end

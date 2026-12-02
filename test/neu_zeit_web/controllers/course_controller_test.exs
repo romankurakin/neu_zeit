@@ -6,7 +6,7 @@ defmodule NeuZeitWeb.CourseControllerTest do
 
   alias NeuZeit.Catalog
 
-  defp list(query), do: build_conn() |> get(~p"/api/courses?#{query}") |> json_response(200)
+  defp list(query), do: api_conn() |> get(~p"/api/courses?#{query}") |> json_response(200)
 
   defp titles(%{"data" => courses}), do: Enum.map(courses, & &1["title"])
 
@@ -65,7 +65,7 @@ defmodule NeuZeitWeb.CourseControllerTest do
             {[offset: "1e3"], "offset must be an integer from 0 to 1000000"},
             {[q: too_long], "q must be at most 100 characters"}
           ] do
-        conn = build_conn() |> get(~p"/api/courses?#{query}")
+        conn = api_conn() |> get(~p"/api/courses?#{query}")
         assert_problem(conn, 400, :bad_request, "Bad Request", %{"detail" => detail})
       end
     end
@@ -79,7 +79,7 @@ defmodule NeuZeitWeb.CourseControllerTest do
     refute Map.has_key?(course, "credits")
 
     for path <- [~p"/api/courses", ~p"/api/courses?locale=ru"] do
-      assert %{"data" => [listed]} = build_conn() |> get(path) |> json_response(200)
+      assert %{"data" => [listed]} = api_conn() |> get(path) |> json_response(200)
       assert listed["id"] == course["id"]
       assert listed["title"] == "Mathematics"
       assert listed["code"] == nil
@@ -97,13 +97,13 @@ defmodule NeuZeitWeb.CourseControllerTest do
 
     assert %{"data" => %{"locale" => "ru", "title" => "Алгоритмы"}} = json_response(conn, 201)
 
-    conn = build_conn() |> get(~p"/api/courses?locale=ru")
+    conn = api_conn() |> get(~p"/api/courses?locale=ru")
     assert %{"data" => courses} = json_response(conn, 200)
     localized = Enum.find(courses, &(&1["id"] == course.id))
     assert localized["title"] == "Алгоритмы"
 
     # Locales without a translation fall back to the base title.
-    conn = build_conn() |> get(~p"/api/courses?locale=en")
+    conn = api_conn() |> get(~p"/api/courses?locale=en")
     assert %{"data" => courses} = json_response(conn, 200)
     fallback = Enum.find(courses, &(&1["id"] == course.id))
     assert fallback["title"] == "Algorithmen"
@@ -117,7 +117,7 @@ defmodule NeuZeitWeb.CourseControllerTest do
     assert post(conn, ~p"/api/courses/#{course.id}/translations", params)
            |> json_response(201)
 
-    assert build_conn()
+    assert api_conn()
            |> post(~p"/api/courses/#{course.id}/translations", params)
            |> json_response(409)
   end

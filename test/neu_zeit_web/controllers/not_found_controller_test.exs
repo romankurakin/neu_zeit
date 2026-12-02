@@ -14,7 +14,7 @@ defmodule NeuZeitWeb.NotFoundControllerTest do
   end
 
   test "unsupported resource methods return 404" do
-    conn = build_conn() |> put(~p"/api/terms", %{})
+    conn = api_conn() |> put(~p"/api/terms", %{})
 
     assert_problem(conn, 404, :not_found, "Not Found", %{
       "detail" => "API route not found",
@@ -22,14 +22,14 @@ defmodule NeuZeitWeb.NotFoundControllerTest do
     })
 
     term = term_fixture()
-    conn = build_conn() |> post(~p"/api/terms/#{term.id}", %{})
+    conn = api_conn() |> post(~p"/api/terms/#{term.id}", %{})
 
     assert_problem(conn, 404, :not_found, "Not Found")
   end
 
   test "GET /api/plans/:id/solve returns 404" do
     plan = plan_fixture()
-    conn = build_conn() |> get(~p"/api/plans/#{plan.id}/solve")
+    conn = api_conn() |> get(~p"/api/plans/#{plan.id}/solve")
 
     assert_problem(conn, 404, :not_found, "Not Found")
   end
