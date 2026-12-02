@@ -12,7 +12,11 @@ defmodule NeuZeit.SeedsTest do
   defp count(schema), do: Repo.aggregate(schema, :count)
 
   test "fills an empty database once with a plan ready for a calculation" do
-    assert run_seeds() =~ "Demonstration data created."
+    output = run_seeds()
+    assert output =~ "Demonstration data created."
+    assert output =~ "Invitation for Администратор."
+    assert output =~ "/invites/"
+    assert count(NeuZeit.Accounts.User) == 1
 
     assert count(Catalog.Course) == 20
     assert count(Catalog.Teacher) == 8
@@ -27,7 +31,10 @@ defmodule NeuZeit.SeedsTest do
     assert {:ok, _result} = Planning.solve_plan(plan.id)
     assert Planning.list_placements(plan.id) != []
 
-    assert run_seeds() =~ "seeds skipped"
+    output = run_seeds()
+    assert output =~ "seeds skipped"
+    assert output =~ "no invitation created"
     assert count(Catalog.Course) == 20
+    assert count(NeuZeit.Accounts.User) == 1
   end
 end

@@ -10,6 +10,7 @@ x-application: &application
     DATABASE_URL: ecto://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@database/neu_zeit
     SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE}
     PHX_HOST: ${PHX_HOST:?Set PHX_HOST}
+    API_TOKEN: ${API_TOKEN:-}
     PORT: "4000"
   depends_on:
     database:

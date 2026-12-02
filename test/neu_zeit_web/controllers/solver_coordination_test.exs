@@ -38,7 +38,7 @@ defmodule NeuZeitWeb.SolverCoordinationTest do
   test "an API request sees a running UI calculation and returns conflict", %{plan: plan} do
     assert {:ok, _} = PlanRuns.start_solve(plan.id)
     assert_receive {:solver_entered, worker}
-    conn = post(build_conn(), ~p"/api/plans/#{plan.id}/solve", %{})
+    conn = post(api_conn(), ~p"/api/plans/#{plan.id}/solve", %{})
     assert json_response(conn, 409)["detail"] =~ "already running"
     assert PlanRuns.running?(plan.id)
     send(worker, :finish)
@@ -48,7 +48,7 @@ defmodule NeuZeitWeb.SolverCoordinationTest do
   test "API calculation shares progress and completion while retaining its response", %{
     plan: plan
   } do
-    request = Task.async(fn -> post(build_conn(), ~p"/api/plans/#{plan.id}/solve", %{}) end)
+    request = Task.async(fn -> post(api_conn(), ~p"/api/plans/#{plan.id}/solve", %{}) end)
     assert_receive {:solver_entered, worker}
     assert_receive {:solve_started, _, %DateTime{}}
     assert PlanRuns.running?(plan.id)
@@ -65,7 +65,7 @@ defmodule NeuZeitWeb.SolverCoordinationTest do
 
   @tag capture_log: true
   test "a failed adapter releases the plan and replies to the waiting API request", %{plan: plan} do
-    request = Task.async(fn -> post(build_conn(), ~p"/api/plans/#{plan.id}/solve", %{}) end)
+    request = Task.async(fn -> post(api_conn(), ~p"/api/plans/#{plan.id}/solve", %{}) end)
     assert_receive {:solver_entered, worker}
     send(worker, :crash)
     assert request |> Task.await() |> json_response(422)

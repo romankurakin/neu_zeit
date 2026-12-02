@@ -180,7 +180,7 @@ msgstr "Создать первый семестр"
 msgid "Created %{name}."
 msgstr "Создано: %{name}."
 
-#: lib/neu_zeit_web/components/layouts.ex:223
+#: lib/neu_zeit_web/components/layouts.ex:262
 #, elixir-autogen, elixir-format
 msgid "Current term"
 msgstr "Текущий семестр"
@@ -279,7 +279,7 @@ msgstr "Информация"
 msgid "Kind"
 msgstr "Вид"
 
-#: lib/neu_zeit_web/components/layouts.ex:196
+#: lib/neu_zeit_web/components/layouts.ex:235
 #: lib/neu_zeit_web/components/ui/errors.ex:343
 #: lib/neu_zeit_web/live/course_live/show.ex:358
 #: lib/neu_zeit_web/live/course_live/show.ex:382
@@ -567,7 +567,7 @@ msgstr "Учебные недели"
 msgid "Term"
 msgstr "Семестр"
 
-#: lib/neu_zeit_web/components/layouts.ex:216
+#: lib/neu_zeit_web/components/layouts.ex:255
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:212
 #: lib/neu_zeit_web/live/term_live/index.ex:15
 #: lib/neu_zeit_web/live/term_live/index.ex:138
@@ -1130,17 +1130,17 @@ msgstr "Причина"
 msgid "Revert this change?"
 msgstr "Отменить это изменение?"
 
-#: lib/neu_zeit_web/components/layouts.ex:293
+#: lib/neu_zeit_web/components/layouts.ex:332
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr "Тёмная тема"
 
-#: lib/neu_zeit_web/components/layouts.ex:291
+#: lib/neu_zeit_web/components/layouts.ex:330
 #, elixir-autogen, elixir-format
 msgid "Follow the system theme"
 msgstr "Как в системе"
 
-#: lib/neu_zeit_web/components/layouts.ex:292
+#: lib/neu_zeit_web/components/layouts.ex:331
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr "Светлая тема"
@@ -2161,7 +2161,7 @@ msgstr "Обозначение"
 msgid "Session placement"
 msgstr "Размещение занятий"
 
-#: lib/neu_zeit_web/components/layouts.ex:270
+#: lib/neu_zeit_web/components/layouts.ex:309
 #, elixir-autogen, elixir-format
 msgid "The page could not be updated"
 msgstr "Не удалось обновить страницу"
@@ -2344,7 +2344,7 @@ msgstr "Остальные группы"
 msgid "Other rooms"
 msgstr "Остальные аудитории"
 
-#: lib/neu_zeit_web/components/layouts.ex:260
+#: lib/neu_zeit_web/components/layouts.ex:299
 #, elixir-autogen, elixir-format
 msgid "Reconnecting to the server"
 msgstr "Восстанавливаем связь с сервером"
@@ -4049,3 +4049,93 @@ msgstr "Поменять местами"
 #, elixir-autogen, elixir-format
 msgid "Measure"
 msgstr "Показатель"
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:9
+#: lib/neu_zeit_web/controllers/invite_html.ex:27
+#, elixir-autogen, elixir-format
+msgid "Create a passkey"
+msgstr "Создать ключ доступа"
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:14
+#: lib/neu_zeit_web/controllers/invite_controller.ex:17
+#: lib/neu_zeit_web/controllers/invite_html.ex:36
+#, elixir-autogen, elixir-format
+msgid "Invitation link"
+msgstr "Ссылка-приглашение"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:18
+#, elixir-autogen, elixir-format
+msgid "No passkey yet? Open the invitation link from your administrator."
+msgstr "Ключа доступа ещё нет? Откройте ссылку-приглашение от администратора."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:38
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:14
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:7
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr "Вход"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:15
+#, elixir-autogen, elixir-format
+msgid "Sign in with a passkey"
+msgstr "Войти с ключом доступа"
+
+#: lib/neu_zeit_web/components/layouts.ex:147
+#, elixir-autogen, elixir-format
+msgid "Sign out"
+msgstr "Выйти"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:49
+#, elixir-autogen, elixir-format
+msgid "Something went wrong. Reload the page and try again."
+msgstr "Не получилось. Обновите страницу и попробуйте снова."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:17
+#, elixir-autogen, elixir-format
+msgid "The device asks for your fingerprint, face or PIN and keeps the passkey. The link then stops working."
+msgstr "Устройство запросит отпечаток пальца, лицо или PIN-код и сохранит ключ. После этого ссылка перестанет работать."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:45
+#, elixir-autogen, elixir-format
+msgid "The passkey request was cancelled or timed out. Try again."
+msgstr "Запрос ключа доступа отменён или время ожидания истекло. Попробуйте снова."
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:51
+#, elixir-autogen, elixir-format
+msgid "The passkey was not created. Try again."
+msgstr "Ключ доступа не создан. Попробуйте снова."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:47
+#, elixir-autogen, elixir-format
+msgid "This browser cannot use passkeys. Open the page in a current browser."
+msgstr "Этот браузер не поддерживает ключи доступа. Откройте страницу в актуальном браузере."
+
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:40
+#, elixir-autogen, elixir-format
+msgid "This passkey did not sign you in. Try again, or ask an administrator for a new invitation link."
+msgstr "Войти с этим ключом не удалось. Попробуйте снова или попросите у администратора новую ссылку-приглашение."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:8
+#, elixir-autogen, elixir-format
+msgid "Use the passkey saved on this device, on your phone or in your password manager."
+msgstr "Используйте ключ доступа на этом устройстве, на телефоне или в менеджере паролей."
+
+#: lib/neu_zeit_web/auth.ex:78
+#, elixir-autogen, elixir-format
+msgid "You have signed out."
+msgstr "Вы вышли."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:11
+#, elixir-autogen, elixir-format
+msgid "Invitation for %{name}. Create a passkey to sign in to NeuZeit without a password."
+msgstr "Приглашение для %{name}. Создайте ключ доступа, чтобы входить в NeuZeit без пароля."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:51
+#, elixir-autogen, elixir-format
+msgid "This device already holds a passkey for this account. Sign in with it."
+msgstr "На этом устройстве уже есть ключ доступа для этой учётной записи. Войдите с ним."
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:63
+#, elixir-autogen, elixir-format
+msgid "This invitation link was already used or has expired. Ask an administrator for a new one."
+msgstr "Ссылка-приглашение уже использована или устарела. Попросите у администратора новую."

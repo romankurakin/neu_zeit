@@ -2,15 +2,10 @@ import "phoenix_html";
 import { LiveSocket } from "phoenix_live_view";
 import { Socket } from "phoenix";
 import { hooks as colocatedHooks } from "phoenix-colocated/neu_zeit";
+import { csrfToken } from "@/js/csrf";
+import { setUpPasskeys } from "@/js/passkey";
 import topbar from "topbar";
 
-const csrfToken = () => {
-  const meta = document.querySelector("meta[name='csrf-token']");
-  if (!(meta instanceof HTMLMetaElement) || meta.content === "") {
-    throw new Error("Missing CSRF token");
-  }
-  return meta.content;
-};
 const delays = { progress: 300, reconnect: 2500 };
 const liveSocket = new LiveSocket("/live", Socket, {
   hooks: colocatedHooks,
@@ -34,6 +29,7 @@ globalThis.addEventListener("phx:page-loading-stop", () => {
 
 liveSocket.connect();
 globalThis.liveSocket = liveSocket;
+setUpPasskeys();
 
 if (import.meta.env.DEV) {
   globalThis.addEventListener("phx:live_reload:attached", ({ detail: reloader }) => {

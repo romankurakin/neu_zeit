@@ -10,7 +10,7 @@ defmodule NeuZeitWeb.SlotProfileControllerTest do
     assert %{"data" => profiles} = json_response(conn, 201)
     assert [%{"name" => "Weekdays, daytime"}] = profiles
 
-    conn = get(build_conn(), "/api/slot_profiles?term_id=#{term.id}")
+    conn = get(api_conn(), "/api/slot_profiles?term_id=#{term.id}")
     assert %{"data" => listed} = json_response(conn, 200)
 
     [daytime] = listed
@@ -33,7 +33,7 @@ defmodule NeuZeitWeb.SlotProfileControllerTest do
              json_response(conn, 201)
 
     conn =
-      patch(build_conn(), "/api/slot_profiles/#{id}", %{
+      patch(api_conn(), "/api/slot_profiles/#{id}", %{
         slot_profile: %{name: "Guest fixed", cells: [%{day: 4, slot: 2}]}
       })
 

@@ -137,6 +137,15 @@ defmodule NeuZeitWeb.Layouts do
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 px-4 py-3">
             <.locale_switcher current_path={@page_path || @current_path} />
             <.theme_toggle />
+            <.link
+              id="sign-out"
+              href={~p"/sign-out"}
+              method="delete"
+              class="btn btn-ghost w-full justify-start"
+            >
+              <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
+              {gettext("Sign out")}
+            </.link>
           </div>
         </nav>
       </div>
@@ -172,6 +181,36 @@ defmodule NeuZeitWeb.Layouts do
     </script>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  @doc """
+  Renders a narrow page without navigation, for signing in.
+
+  The page is not a LiveView, so it shows the info flash inline and leaves out
+  the theme buttons, which need a LiveView.
+  """
+  attr :flash, :map, required: true
+  attr :current_path, :string, required: true
+  slot :inner_block, required: true
+
+  def focus(assigns) do
+    ~H"""
+    <main class="flex min-h-dvh flex-col items-center justify-center gap-4 bg-base-200 p-4">
+      <div class="card w-full max-w-sm border border-base-300 bg-base-100">
+        <div class="card-body gap-4">
+          <div class="flex items-center gap-2">
+            <.icon name="hero-calendar-days" class="size-5 text-primary" />
+            <span class="font-semibold">NeuZeit</span>
+          </div>
+          <p :if={Phoenix.Flash.get(@flash, :info)} role="status" class="alert alert-info">
+            {Phoenix.Flash.get(@flash, :info)}
+          </p>
+          {render_slot(@inner_block)}
+        </div>
+      </div>
+      <.locale_switcher current_path={@current_path} />
+    </main>
     """
   end
 
