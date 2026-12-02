@@ -220,10 +220,16 @@ defmodule NeuZeit.Fixtures do
     Planning.get_placement!(placement.id)
   end
 
+  @doc "The administrator named by `ADMIN_EMAIL` in the test configuration."
+  def admin_fixture, do: NeuZeit.Accounts.get_or_create_admin()
+
+  @doc "An account whose address is not `ADMIN_EMAIL`, such as a former administrator."
   def user_fixture(attrs \\ %{}) do
     {:ok, user} =
       %NeuZeit.Accounts.User{}
-      |> NeuZeit.Accounts.User.changeset(Enum.into(attrs, %{name: unique("Administrator")}))
+      |> NeuZeit.Accounts.User.changeset(
+        Enum.into(attrs, %{email: unique("other") <> "@example.com"})
+      )
       |> Repo.insert()
 
     user

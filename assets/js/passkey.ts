@@ -8,12 +8,14 @@ import {
   startAuthentication,
   startRegistration,
 } from "@simplewebauthn/browser";
+import { closestHtmlElement } from "@/js/hook-dom";
 import { csrfToken } from "@/js/csrf";
 
 /*
  * Buttons from NeuZeitWeb.SignInHTML.passkey_button/1 run a passkey ceremony.
  * The server issues the options with a fresh challenge, the device creates or
  * uses a passkey, and the server checks the answer and names the page to open.
+ * One listener on the document also serves buttons that LiveView renders later.
  */
 
 interface Reply {
@@ -67,19 +69,41 @@ const askDevice = (ceremony: string | undefined, options: unknown) => {
   throw new ServerRefusalError("");
 };
 
-const runCeremony = async (button: HTMLButtonElement) => {
-  const { challengeUrl = "", passkey, responseUrl = "" } = button.dataset;
-  const options = await postJson(challengeUrl, {});
-  if (!options.ok) {
-    throw new ServerRefusalError(textField(options.payload, "error"));
-  }
+// An attribute selector stays valid for a missing, empty ID and then finds nothing.
+const elementById = (id = "") => document.querySelector(`[id="${CSS.escape(id)}"]`);
 
-  const result = await postJson(responseUrl, await askDevice(passkey, options.payload));
-  const redirect = textField(result.payload, "redirect");
-  if (!result.ok || redirect === "") {
-    throw new ServerRefusalError(textField(result.payload, "error"));
+const fetchOptions = async (url: string) => {
+  const reply = await postJson(url, {});
+  if (!reply.ok) {
+    throw new ServerRefusalError(textField(reply.payload, "error"));
   }
-  globalThis.location.assign(redirect);
+  return reply.payload;
+};
+
+// A new passkey takes its name from the input the button names.
+const withLabel = (credential: object, labelInput: string | undefined) => {
+  const input = elementById(labelInput);
+  if (input instanceof HTMLInputElement) {
+    return { ...credential, label: input.value };
+  }
+  return credential;
+};
+
+/** Sends the device's answer and returns the page the server names. */
+const sendAnswer = async (url: string, body: unknown) => {
+  const reply = await postJson(url, body);
+  const redirect = textField(reply.payload, "redirect");
+  if (!reply.ok || redirect === "") {
+    throw new ServerRefusalError(textField(reply.payload, "error"));
+  }
+  return redirect;
+};
+
+const runCeremony = async (button: HTMLButtonElement) => {
+  const { challengeUrl = "", labelInput, passkey, responseUrl = "" } = button.dataset;
+  const options = await fetchOptions(challengeUrl);
+  const credential = await askDevice(passkey, options);
+  globalThis.location.assign(await sendAnswer(responseUrl, withLabel(credential, labelInput)));
 };
 
 const failureMessage = (button: HTMLButtonElement, error: unknown) => {
@@ -100,37 +124,38 @@ const failureMessage = (button: HTMLButtonElement, error: unknown) => {
   return dataset.failedMessage;
 };
 
-const setUpButton = (button: HTMLButtonElement) => {
-  const status = document.querySelector(`#${CSS.escape(button.dataset.status ?? "")}`);
-  const report = (text = "") => {
+const reporter = (button: HTMLButtonElement) => {
+  const status = elementById(button.dataset.status);
+  return (text = "") => {
     if (status instanceof HTMLElement) {
       status.textContent = text;
     }
   };
+};
 
+const onClick = (event: Event) => {
+  const button = closestHtmlElement(event.target, "button[data-passkey]");
+  if (!(button instanceof HTMLButtonElement) || button.disabled) {
+    return;
+  }
+
+  const report = reporter(button);
   if (!browserSupportsWebAuthn()) {
-    button.disabled = true;
     report(button.dataset.unsupportedMessage);
     return;
   }
 
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    report();
-    runCeremony(button)
-      .catch((error: unknown) => {
-        report(failureMessage(button, error));
-      })
-      .finally(() => {
-        button.disabled = false;
-      });
-  });
+  button.disabled = true;
+  report();
+  runCeremony(button)
+    .catch((error: unknown) => {
+      report(failureMessage(button, error));
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
 };
 
 export const setUpPasskeys = () => {
-  for (const button of document.querySelectorAll("button[data-passkey]")) {
-    if (button instanceof HTMLButtonElement) {
-      setUpButton(button);
-    }
-  }
+  document.addEventListener("click", onClick);
 };

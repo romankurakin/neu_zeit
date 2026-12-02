@@ -9,7 +9,8 @@ config :neu_zeit, NeuZeit.Repo,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
-config :neu_zeit, api_token: "test-api-token"
+config :neu_zeit, api_token: "test-api-token", admin_email: "admin@example.com"
+config :neu_zeit, NeuZeit.Mailer, adapter: Swoosh.Adapters.Test
 
 # Disable the HTTP server in tests.
 config :neu_zeit, NeuZeitWeb.Endpoint,

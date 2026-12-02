@@ -6,12 +6,8 @@
 # duplicates records. It creates the autumn 2026 term, two buildings with
 # seven rooms, eight teachers, four groups, twenty courses, the teaching load
 # of eight of them and a draft plan ready for a calculation.
-#
-# With no accounts yet, it also creates the administrator account and prints
-# its invitation link.
 
 alias NeuZeit.{Catalog, Planning, Repo}
-alias NeuZeit.Accounts.User
 alias NeuZeit.Catalog.{Course, Workloads}
 
 created = fn
@@ -152,10 +148,4 @@ else
     {:ok, _result} -> IO.puts("Demonstration data created.")
     {:error, reason} -> raise "seeds failed: #{inspect(reason)}"
   end
-end
-
-if Repo.exists?(User) do
-  IO.puts("Accounts already exist; no invitation created.")
-else
-  NeuZeit.Release.invite("Администратор")
 end

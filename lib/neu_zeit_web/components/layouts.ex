@@ -137,15 +137,26 @@ defmodule NeuZeitWeb.Layouts do
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 px-4 py-3">
             <.locale_switcher current_path={@page_path || @current_path} />
             <.theme_toggle />
-            <.link
-              id="sign-out"
-              href={~p"/sign-out"}
-              method="delete"
-              class="btn btn-ghost w-full justify-start"
-            >
-              <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
-              {gettext("Sign out")}
-            </.link>
+            <div class="flex w-full gap-1">
+              <.link
+                id="account-link"
+                navigate={~p"/account"}
+                aria-current={NeuZeitWeb.Nav.active?(~p"/account", @current_path) && "page"}
+                class="btn btn-ghost flex-1 justify-start"
+              >
+                <.icon name="hero-user-circle" class="size-4" />
+                {gettext("Account")}
+              </.link>
+              <.link
+                id="sign-out"
+                href={~p"/sign-out"}
+                method="delete"
+                class="btn btn-ghost flex-1 justify-start"
+              >
+                <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
+                {gettext("Sign out")}
+              </.link>
+            </div>
           </div>
         </nav>
       </div>
@@ -187,8 +198,8 @@ defmodule NeuZeitWeb.Layouts do
   @doc """
   Renders a narrow page without navigation, for signing in.
 
-  The page is not a LiveView, so it shows the info flash inline and leaves out
-  the theme buttons, which need a LiveView.
+  The page is not a LiveView, so it shows the flash inline and leaves out the
+  theme buttons, which need a LiveView.
   """
   attr :flash, :map, required: true
   attr :current_path, :string, required: true
@@ -205,6 +216,9 @@ defmodule NeuZeitWeb.Layouts do
           </div>
           <p :if={Phoenix.Flash.get(@flash, :info)} role="status" class="alert alert-info">
             {Phoenix.Flash.get(@flash, :info)}
+          </p>
+          <p :if={Phoenix.Flash.get(@flash, :error)} role="alert" class="alert alert-error">
+            {Phoenix.Flash.get(@flash, :error)}
           </p>
           {render_slot(@inner_block)}
         </div>

@@ -93,7 +93,12 @@ config :logger, :default_formatter,
 
 config :phoenix, :json_library, Jason
 
-# Invitation tokens sign their reader in. Keep them out of logged parameters.
+# Development keeps letters in the local mailbox at /dev/mailbox.
+# Production configures SMTP in config/runtime.exs.
+config :neu_zeit, NeuZeit.Mailer, adapter: Swoosh.Adapters.Local
+config :swoosh, :api_client, false
+
+# Sign-in link tokens sign their reader in. Keep them out of logged parameters.
 config :phoenix, :filter_parameters, ["password", "token"]
 
 config :mime, :types, %{

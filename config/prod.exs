@@ -12,4 +12,7 @@ config :neu_zeit, NeuZeitWeb.Endpoint,
 
 config :logger, level: :info
 
+# Production sends letters over SMTP and keeps no local mailbox.
+config :swoosh, local: false
+
 # Production environment variables are read in config/runtime.exs.

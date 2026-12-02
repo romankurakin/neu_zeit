@@ -18,43 +18,38 @@ defmodule NeuZeit.Release do
   end
 
   @doc """
-  Prints an invitation link for the administrator named in `INVITE_NAME`.
-  `bin/invite NAME` calls this.
-  """
-  def invite, do: invite(System.fetch_env!("INVITE_NAME"))
+  Prints a sign-in link for the administrator in `ADMIN_EMAIL` and returns it.
+  `bin/sign-in-link` calls this when no letter can be sent.
 
-  @doc """
-  Prints an invitation link for the named administrator and returns it.
-
-  Creates the account if it does not exist. For an existing account the link
-  adds another passkey and replaces any earlier link.
+  Creates the account on first use. The link works once, for 15 minutes.
   """
-  def invite(name) do
+  def sign_in_link do
     load_app()
     [repo | _rest] = repos()
 
     {:ok, result, _apps} =
-      Ecto.Migrator.with_repo(repo, fn _repo -> NeuZeit.Accounts.invite(name) end)
+      Ecto.Migrator.with_repo(repo, fn _repo ->
+        with %NeuZeit.Accounts.User{} = user <- NeuZeit.Accounts.get_or_create_admin() do
+          {user, NeuZeit.Accounts.create_login_token(user)}
+        end
+      end)
 
-    case result do
-      {:ok, user, token} ->
-        url = invite_url(token)
+    {user, token} =
+      result || raise ArgumentError, "set ADMIN_EMAIL to the administrator's address"
 
-        IO.puts("""
-        Invitation for #{user.name}. It creates a passkey once, until #{user.invite_expires_at}:
-        #{url}\
-        """)
+    url = sign_in_url(token)
 
-        url
+    IO.puts("""
+    Sign-in link for #{user.email}. It works once, for #{NeuZeit.Accounts.login_validity_minutes()} minutes:
+    #{url}\
+    """)
 
-      {:error, changeset} ->
-        raise ArgumentError, "invalid name: #{inspect(changeset.errors)}"
-    end
+    url
   end
 
   # The endpoint does not run during release commands, so the URL comes from
   # its configuration.
-  defp invite_url(token) do
+  defp sign_in_url(token) do
     endpoint = Application.get_env(@app, NeuZeitWeb.Endpoint, [])
     url = Keyword.get(endpoint, :url, [])
 
@@ -62,7 +57,7 @@ defmodule NeuZeit.Release do
       scheme: Keyword.get(url, :scheme, "http"),
       host: Keyword.get(url, :host, "localhost"),
       port: Keyword.get(url, :port) || get_in(endpoint, [:http, :port]),
-      path: "/invites/" <> token
+      path: "/sign-in/link/" <> token
     })
   end
 
