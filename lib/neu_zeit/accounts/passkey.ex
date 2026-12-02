@@ -1,7 +1,8 @@
 defmodule NeuZeit.Accounts.Passkey do
   @moduledoc """
   A WebAuthn credential. The device keeps the private key; the database keeps
-  the public key as a COSE map in external term format.
+  the public key as a COSE map in external term format. An account may have
+  any number of passkeys.
   """
   use NeuZeit.Schema
 
@@ -9,6 +10,7 @@ defmodule NeuZeit.Accounts.Passkey do
     field :credential_id, :binary
     field :public_key, :binary
     field :sign_count, :integer, default: 0
+    field :label, :string
     field :last_used_at, :utc_datetime
 
     belongs_to :user, NeuZeit.Accounts.User

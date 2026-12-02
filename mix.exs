@@ -56,6 +56,8 @@ defmodule NeuZeit.MixProject do
       {:jason, "~> 1.4"},
       {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.12"},
+      {:swoosh, "~> 1.30"},
+      {:gen_smtp, "~> 1.3"},
       {:wax_, "~> 0.7"}
     ]
   end

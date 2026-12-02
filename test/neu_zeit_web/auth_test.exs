@@ -1,9 +1,11 @@
 defmodule NeuZeitWeb.AuthTest do
   use NeuZeitWeb.ConnCase, async: true
 
-  import NeuZeit.Fixtures, only: [user_fixture: 0]
+  import NeuZeit.Fixtures, only: [admin_fixture: 0, user_fixture: 0]
   import NeuZeitWeb.ProblemAssertions
 
+  alias NeuZeit.Accounts.UserToken
+  alias NeuZeit.Repo
   alias NeuZeitWeb.Auth
 
   @moduletag :signed_out
@@ -26,23 +28,24 @@ defmodule NeuZeitWeb.AuthTest do
     end
 
     test "close after 14 days", %{conn: conn} do
-      user = user_fixture()
-      signed_in_at = System.os_time(:second) - Auth.max_age_seconds()
+      conn = sign_in(conn)
+      fifteen_days_ago = DateTime.utc_now(:second) |> DateTime.shift(day: -15)
+      Repo.update_all(UserToken, set: [inserted_at: fifteen_days_ago])
 
-      conn =
-        conn
-        |> init_test_session(%{"user_id" => user.id, "signed_in_at" => signed_in_at})
-        |> get(~p"/rooms")
-
-      assert redirected_to(conn) == ~p"/sign-in"
+      assert conn |> get(~p"/rooms") |> redirected_to() == ~p"/sign-in"
     end
 
     test "close for a deleted account", %{conn: conn} do
-      user = user_fixture()
-      conn = sign_in(conn, user)
-      NeuZeit.Repo.delete!(user)
+      admin = admin_fixture()
+      conn = sign_in(conn, admin)
+      Repo.delete!(admin)
 
       assert conn |> get(~p"/rooms") |> redirected_to() == ~p"/sign-in"
+    end
+
+    test "close for an address that is no longer ADMIN_EMAIL", %{conn: conn} do
+      assert conn |> sign_in(user_fixture()) |> get(~p"/rooms") |> redirected_to() ==
+               ~p"/sign-in"
     end
 
     test "check the account again when a LiveView connects" do
@@ -51,13 +54,13 @@ defmodule NeuZeitWeb.AuthTest do
 
       assert {:redirect, %{to: "/sign-in"}} = socket.redirected
 
-      user = user_fixture()
-      session = %{"user_id" => user.id, "signed_in_at" => System.os_time(:second)}
+      admin = admin_fixture()
+      session = %{"user_token" => NeuZeit.Accounts.create_session_token(admin)}
 
       assert {:cont, socket} =
                Auth.on_mount(:require_user, %{}, session, %Phoenix.LiveView.Socket{})
 
-      assert socket.assigns.current_user.id == user.id
+      assert socket.assigns.current_user.id == admin.id
     end
 
     test "stay open where a visitor needs them", %{conn: conn} do

@@ -5,7 +5,7 @@ defmodule NeuZeitWeb.ConnCase do
   Database changes are rolled back after each test. PostgreSQL tests can run
   concurrently with `async: true`.
 
-  The connection is signed in as a new administrator and sends the API token.
+  The connection is signed in as the administrator and sends the API token.
   Tag a test `:signed_out` for a visitor without either.
   """
 
@@ -40,14 +40,36 @@ defmodule NeuZeitWeb.ConnCase do
     |> Plug.Test.init_test_session(%{"locale" => locale})
   end
 
-  @doc "Signs the connection in as the administrator, or a new one, and adds the API token."
-  def sign_in(conn, user \\ NeuZeit.Fixtures.user_fixture()) do
+  @doc "Signs the connection in as the administrator, or the given account, and adds the API token."
+  def sign_in(conn, user \\ NeuZeit.Fixtures.admin_fixture()) do
     conn
-    |> Plug.Test.init_test_session(%{
-      "user_id" => user.id,
-      "signed_in_at" => System.os_time(:second)
-    })
+    |> Plug.Test.init_test_session(%{"user_token" => NeuZeit.Accounts.create_session_token(user)})
     |> api_authorization()
+  end
+
+  @doc """
+  Adds a passkey to the signed-in account through the account page's
+  endpoints, as the browser script does. Returns the connection and the
+  software authenticator that holds the key.
+  """
+  def add_passkey(conn, label \\ nil, authenticator \\ NeuZeitWeb.VirtualAuthenticator.new()) do
+    conn =
+      Phoenix.ConnTest.dispatch(
+        conn,
+        NeuZeitWeb.Endpoint,
+        :post,
+        "/account/passkeys/challenge",
+        %{}
+      )
+
+    options = Phoenix.ConnTest.json_response(conn, 200)
+    {response, authenticator} = NeuZeitWeb.VirtualAuthenticator.register(authenticator, options)
+    response = if label, do: Map.put(response, "label", label), else: response
+
+    conn =
+      Phoenix.ConnTest.dispatch(conn, NeuZeitWeb.Endpoint, :post, "/account/passkeys", response)
+
+    {conn, authenticator}
   end
 
   @doc "A connection that sends the API token, as an API client does."

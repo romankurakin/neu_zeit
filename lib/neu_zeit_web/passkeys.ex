@@ -31,7 +31,7 @@ defmodule NeuZeitWeb.Passkeys do
     options = %{
       challenge: encode(challenge.bytes),
       rp: %{id: challenge.rp_id, name: "NeuZeit"},
-      user: %{id: encode(Ecto.UUID.dump!(user.id)), name: user.name, displayName: user.name},
+      user: %{id: encode(Ecto.UUID.dump!(user.id)), name: user.email, displayName: user.email},
       pubKeyCredParams: Enum.map(@algorithms, &%{type: "public-key", alg: &1}),
       timeout: @timeout_seconds * 1000,
       attestation: "none",
@@ -49,7 +49,7 @@ defmodule NeuZeitWeb.Passkeys do
 
   @doc """
   Checks a registration response. Returns the credential for
-  `NeuZeit.Accounts.accept_invite/2`.
+  `NeuZeit.Accounts.add_passkey/3`.
   """
   def register(%Wax.Challenge{} = challenge, %{
         "response" => %{"attestationObject" => attestation, "clientDataJSON" => client_data}

@@ -57,9 +57,9 @@ defmodule NeuZeitWeb.Endpoint do
 
   # Container health checks call /health every few seconds. Keep them out of
   # the request log. A failed check logs its own warning.
-  # An invitation path holds a secret token that would sign its reader in.
+  # A sign-in link path holds a token that would sign its reader in.
   @doc false
   def log_level(%{path_info: ["health"]}), do: false
-  def log_level(%{path_info: ["invites" | _rest]}), do: false
+  def log_level(%{path_info: ["sign-in", "link", _token]}), do: false
   def log_level(_conn), do: :info
 end

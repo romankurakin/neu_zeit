@@ -9,8 +9,11 @@ config :neu_zeit, NeuZeit.Repo,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
 
-# API requests send `Authorization: Bearer dev` in development.
-config :neu_zeit, api_token: "dev"
+# API requests send `Authorization: Bearer dev` in development. Sign-in
+# letters to the administrator appear at /dev/mailbox.
+config :neu_zeit,
+  api_token: "dev",
+  admin_email: System.get_env("ADMIN_EMAIL", "admin@example.com")
 
 # Enable debugging and code reloading for development.
 config :neu_zeit, NeuZeitWeb.Endpoint,

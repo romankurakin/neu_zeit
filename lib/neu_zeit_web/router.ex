@@ -35,17 +35,19 @@ defmodule NeuZeitWeb.Router do
     post "/locale", LocaleController, :update
 
     get "/sign-in", SignInController, :new
+    post "/sign-in/link", SignInController, :send_link
+    get "/sign-in/link/:token", SignInController, :confirm
+    post "/sign-in/link/:token", SignInController, :use_link
     post "/sign-in/challenge", SignInController, :challenge
-    post "/sign-in", SignInController, :create
+    post "/sign-in/passkey", SignInController, :passkey
     delete "/sign-out", SignInController, :delete
-
-    get "/invites/:token", InviteController, :show
-    post "/invites/:token/challenge", InviteController, :challenge
-    post "/invites/:token", InviteController, :create
   end
 
   scope "/", NeuZeitWeb do
     pipe_through [:browser, :signed_in]
+
+    post "/account/passkeys/challenge", PasskeyController, :challenge
+    post "/account/passkeys", PasskeyController, :create
 
     live_session :default,
       on_mount: [
@@ -53,6 +55,7 @@ defmodule NeuZeitWeb.Router do
         NeuZeitWeb.Locale,
         NeuZeitWeb.NavigationContext
       ] do
+      live "/account", AccountLive, :show
       live "/terms", TermLive.Index, :index
       live "/settings", SettingsLive.Index, :index
       live "/teaching-types", TeachingTypeLive.Index, :index

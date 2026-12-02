@@ -1,15 +1,13 @@
 defmodule NeuZeit.Accounts.User do
   @moduledoc """
-  An administrator. Every account can change all data; there are no roles.
+  The administrator account. `ADMIN_EMAIL` names it; there are no roles.
   """
   use NeuZeit.Schema
 
   import Ecto.Changeset
 
   schema "users" do
-    field :name, :string
-    field :invite_token_hash, :binary, redact: true
-    field :invite_expires_at, :utc_datetime
+    field :email, :string
 
     has_many :passkeys, NeuZeit.Accounts.Passkey
 
@@ -18,10 +16,15 @@ defmodule NeuZeit.Accounts.User do
 
   def changeset(user, attrs) do
     user
-    |> cast(attrs, [:name])
-    |> update_change(:name, &String.trim/1)
-    |> validate_required([:name])
-    |> validate_length(:name, min: 1, max: 100)
-    |> unique_constraint(:name, name: :users_name_index)
+    |> cast(attrs, [:email])
+    |> update_change(:email, &normalize_email/1)
+    |> validate_required([:email])
+    |> validate_length(:email, max: 160)
+    |> validate_format(:email, ~r/\A[^@\s]+@[^@\s]+\z/)
+    |> unique_constraint(:email)
   end
+
+  @doc "Emails are compared without case and surrounding spaces."
+  def normalize_email(email) when is_binary(email),
+    do: email |> String.trim() |> String.downcase()
 end
