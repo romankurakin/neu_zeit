@@ -31,13 +31,13 @@ defmodule NeuZeitWeb.TermControllerTest do
 
     assert %{"data" => %{"id" => id}} = json_response(conn, 201)
 
-    conn = post(build_conn(), ~p"/api/terms/#{id}/excluded_dates", %{"date" => "2026-09-07"})
+    conn = post(api_conn(), ~p"/api/terms/#{id}/excluded_dates", %{"date" => "2026-09-07"})
     assert %{"data" => %{"excluded_dates" => ["2026-09-07"]}} = json_response(conn, 200)
 
-    conn = delete(build_conn(), ~p"/api/terms/#{id}/excluded_dates/2026-09-07")
+    conn = delete(api_conn(), ~p"/api/terms/#{id}/excluded_dates/2026-09-07")
     assert %{"data" => %{"excluded_dates" => []}} = json_response(conn, 200)
 
-    conn = post(build_conn(), ~p"/api/terms/#{id}/excluded_dates", %{"date" => "not-a-date"})
+    conn = post(api_conn(), ~p"/api/terms/#{id}/excluded_dates", %{"date" => "not-a-date"})
 
     assert_problem(conn, 400, :bad_request, "Bad Request", %{
       "detail" => "date must be an ISO 8601 date"
@@ -55,7 +55,7 @@ defmodule NeuZeitWeb.TermControllerTest do
 
   test "GET /api/terms/:id returns 404 for a missing term" do
     id = "00000000-0000-0000-0000-000000000000"
-    conn = build_conn() |> get("/api/terms/#{id}")
+    conn = api_conn() |> get("/api/terms/#{id}")
 
     assert_problem(conn, 404, :not_found, "Not Found", %{
       "detail" => "Resource not found",

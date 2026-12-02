@@ -1,6 +1,8 @@
 defmodule NeuZeitWeb.Router do
   use NeuZeitWeb, :router
 
+  import NeuZeitWeb.Auth, only: [fetch_current_user: 2, require_user: 2]
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -9,10 +11,16 @@ defmodule NeuZeitWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug NeuZeitWeb.Locale
+    plug :fetch_current_user
+  end
+
+  pipeline :signed_in do
+    plug :require_user
   end
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug NeuZeitWeb.ApiAuth
   end
 
   # Health checks send no session and may send any Accept header.
@@ -26,7 +34,25 @@ defmodule NeuZeitWeb.Router do
     get "/", PageController, :home
     post "/locale", LocaleController, :update
 
-    live_session :default, on_mount: [NeuZeitWeb.Locale, NeuZeitWeb.NavigationContext] do
+    get "/sign-in", SignInController, :new
+    post "/sign-in/challenge", SignInController, :challenge
+    post "/sign-in", SignInController, :create
+    delete "/sign-out", SignInController, :delete
+
+    get "/invites/:token", InviteController, :show
+    post "/invites/:token/challenge", InviteController, :challenge
+    post "/invites/:token", InviteController, :create
+  end
+
+  scope "/", NeuZeitWeb do
+    pipe_through [:browser, :signed_in]
+
+    live_session :default,
+      on_mount: [
+        {NeuZeitWeb.Auth, :require_user},
+        NeuZeitWeb.Locale,
+        NeuZeitWeb.NavigationContext
+      ] do
       live "/terms", TermLive.Index, :index
       live "/settings", SettingsLive.Index, :index
       live "/teaching-types", TeachingTypeLive.Index, :index

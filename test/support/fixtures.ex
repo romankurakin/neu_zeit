@@ -220,5 +220,14 @@ defmodule NeuZeit.Fixtures do
     Planning.get_placement!(placement.id)
   end
 
+  def user_fixture(attrs \\ %{}) do
+    {:ok, user} =
+      %NeuZeit.Accounts.User{}
+      |> NeuZeit.Accounts.User.changeset(Enum.into(attrs, %{name: unique("Administrator")}))
+      |> Repo.insert()
+
+    user
+  end
+
   def unique(prefix), do: "#{prefix}-#{System.unique_integer([:positive])}"
 end

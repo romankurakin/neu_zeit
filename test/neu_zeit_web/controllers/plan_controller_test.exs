@@ -17,7 +17,7 @@ defmodule NeuZeitWeb.PlanControllerTest do
     })
 
     plan = plan_fixture(term: term)
-    conn = build_conn() |> patch(~p"/api/plans/#{plan.id}", %{"plan" => %{"status" => "active"}})
+    conn = api_conn() |> patch(~p"/api/plans/#{plan.id}", %{"plan" => %{"status" => "active"}})
 
     assert_problem(conn, 422, :validation, "Validation Error", %{
       "errors" => [%{"code" => "invalid", "detail" => "is read-only", "pointer" => "#/status"}]
@@ -44,7 +44,7 @@ defmodule NeuZeitWeb.PlanControllerTest do
 
     assert %{"data" => %{"id" => ^plan_id, "status" => "active"}} = json_response(conn, 200)
 
-    conn = build_conn() |> post(~p"/api/plans/#{plan.id}/publish", %{})
+    conn = api_conn() |> post(~p"/api/plans/#{plan.id}/publish", %{})
 
     assert_problem(conn, 422, :validation, "Validation Error", %{
       "errors" => [

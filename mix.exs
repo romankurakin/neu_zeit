@@ -55,7 +55,8 @@ defmodule NeuZeit.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.4"},
       {:dns_cluster, "~> 0.3"},
-      {:bandit, "~> 1.12"}
+      {:bandit, "~> 1.12"},
+      {:wax_, "~> 0.7"}
     ]
   end
 

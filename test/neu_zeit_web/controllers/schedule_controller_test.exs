@@ -54,7 +54,7 @@ defmodule NeuZeitWeb.ScheduleControllerTest do
 
     assert {:ok, _replacement} = Planning.publish_plan(replacement.id)
 
-    conn = build_conn() |> get(~p"/api/terms/#{term.id}/occurrences")
+    conn = api_conn() |> get(~p"/api/terms/#{term.id}/occurrences")
     assert %{"meta" => %{"unplaced_session_ids" => []}} = json_response(conn, 200)
   end
 

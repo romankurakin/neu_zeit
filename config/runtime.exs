@@ -47,6 +47,9 @@ if config_env() == :prod do
 
   config :neu_zeit, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # Without API_TOKEN the API answers every request with 401.
+  config :neu_zeit, api_token: System.get_env("API_TOKEN")
+
   config :neu_zeit, NeuZeitWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [

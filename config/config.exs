@@ -93,6 +93,9 @@ config :logger, :default_formatter,
 
 config :phoenix, :json_library, Jason
 
+# Invitation tokens sign their reader in. Keep them out of logged parameters.
+config :phoenix, :filter_parameters, ["password", "token"]
+
 config :mime, :types, %{
   "application/problem+json" => ["problem"]
 }

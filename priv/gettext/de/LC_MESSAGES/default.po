@@ -180,7 +180,7 @@ msgstr "Erstes Semester anlegen"
 msgid "Created %{name}."
 msgstr "Erstellt: %{name}."
 
-#: lib/neu_zeit_web/components/layouts.ex:223
+#: lib/neu_zeit_web/components/layouts.ex:262
 #, elixir-autogen, elixir-format
 msgid "Current term"
 msgstr "Aktuelles Semester"
@@ -279,7 +279,7 @@ msgstr "Info"
 msgid "Kind"
 msgstr "Art"
 
-#: lib/neu_zeit_web/components/layouts.ex:196
+#: lib/neu_zeit_web/components/layouts.ex:235
 #: lib/neu_zeit_web/components/ui/errors.ex:343
 #: lib/neu_zeit_web/live/course_live/show.ex:358
 #: lib/neu_zeit_web/live/course_live/show.ex:382
@@ -567,7 +567,7 @@ msgstr "Unterrichtswochen"
 msgid "Term"
 msgstr "Semester"
 
-#: lib/neu_zeit_web/components/layouts.ex:216
+#: lib/neu_zeit_web/components/layouts.ex:255
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:212
 #: lib/neu_zeit_web/live/term_live/index.ex:15
 #: lib/neu_zeit_web/live/term_live/index.ex:138
@@ -1123,17 +1123,17 @@ msgstr "Grund"
 msgid "Revert this change?"
 msgstr "Diese Änderung zurücknehmen?"
 
-#: lib/neu_zeit_web/components/layouts.ex:293
+#: lib/neu_zeit_web/components/layouts.ex:332
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr "Dunkles Design"
 
-#: lib/neu_zeit_web/components/layouts.ex:291
+#: lib/neu_zeit_web/components/layouts.ex:330
 #, elixir-autogen, elixir-format
 msgid "Follow the system theme"
 msgstr "Dem Systemdesign folgen"
 
-#: lib/neu_zeit_web/components/layouts.ex:292
+#: lib/neu_zeit_web/components/layouts.ex:331
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr "Helles Design"
@@ -2143,7 +2143,7 @@ msgstr "Bezeichnung"
 msgid "Session placement"
 msgstr "Einplanung der Einheiten"
 
-#: lib/neu_zeit_web/components/layouts.ex:270
+#: lib/neu_zeit_web/components/layouts.ex:309
 #, elixir-autogen, elixir-format
 msgid "The page could not be updated"
 msgstr "Die Seite konnte nicht aktualisiert werden"
@@ -2326,7 +2326,7 @@ msgstr "Weitere Gruppen"
 msgid "Other rooms"
 msgstr "Weitere Räume"
 
-#: lib/neu_zeit_web/components/layouts.ex:260
+#: lib/neu_zeit_web/components/layouts.ex:299
 #, elixir-autogen, elixir-format
 msgid "Reconnecting to the server"
 msgstr "Serververbindung wird wiederhergestellt"
@@ -4010,3 +4010,93 @@ msgstr "Tauschen"
 #, elixir-autogen, elixir-format
 msgid "Measure"
 msgstr "Kennzahl"
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:9
+#: lib/neu_zeit_web/controllers/invite_html.ex:27
+#, elixir-autogen, elixir-format
+msgid "Create a passkey"
+msgstr "Passkey erstellen"
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:14
+#: lib/neu_zeit_web/controllers/invite_controller.ex:17
+#: lib/neu_zeit_web/controllers/invite_html.ex:36
+#, elixir-autogen, elixir-format
+msgid "Invitation link"
+msgstr "Einladungslink"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:18
+#, elixir-autogen, elixir-format
+msgid "No passkey yet? Open the invitation link from your administrator."
+msgstr "Noch kein Passkey? Öffnen Sie den Einladungslink, den Sie von der Administration erhalten haben."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:38
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:14
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:7
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:15
+#, elixir-autogen, elixir-format
+msgid "Sign in with a passkey"
+msgstr "Mit Passkey anmelden"
+
+#: lib/neu_zeit_web/components/layouts.ex:147
+#, elixir-autogen, elixir-format
+msgid "Sign out"
+msgstr "Abmelden"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:49
+#, elixir-autogen, elixir-format
+msgid "Something went wrong. Reload the page and try again."
+msgstr "Das hat nicht geklappt. Laden Sie die Seite neu und versuchen Sie es erneut."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:17
+#, elixir-autogen, elixir-format
+msgid "The device asks for your fingerprint, face or PIN and keeps the passkey. The link then stops working."
+msgstr "Das Gerät fragt nach Fingerabdruck, Gesicht oder PIN und speichert den Passkey. Danach funktioniert der Link nicht mehr."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:45
+#, elixir-autogen, elixir-format
+msgid "The passkey request was cancelled or timed out. Try again."
+msgstr "Die Passkey-Anfrage wurde abgebrochen oder ist abgelaufen. Versuchen Sie es erneut."
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:51
+#, elixir-autogen, elixir-format
+msgid "The passkey was not created. Try again."
+msgstr "Der Passkey wurde nicht erstellt. Versuchen Sie es erneut."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:47
+#, elixir-autogen, elixir-format
+msgid "This browser cannot use passkeys. Open the page in a current browser."
+msgstr "Dieser Browser unterstützt keine Passkeys. Öffnen Sie die Seite in einem aktuellen Browser."
+
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:40
+#, elixir-autogen, elixir-format
+msgid "This passkey did not sign you in. Try again, or ask an administrator for a new invitation link."
+msgstr "Die Anmeldung mit diesem Passkey ist fehlgeschlagen. Versuchen Sie es erneut oder bitten Sie die Administration um einen neuen Einladungslink."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:8
+#, elixir-autogen, elixir-format
+msgid "Use the passkey saved on this device, on your phone or in your password manager."
+msgstr "Verwenden Sie den Passkey auf diesem Gerät, auf Ihrem Telefon oder in Ihrem Passwortmanager."
+
+#: lib/neu_zeit_web/auth.ex:78
+#, elixir-autogen, elixir-format
+msgid "You have signed out."
+msgstr "Sie haben sich abgemeldet."
+
+#: lib/neu_zeit_web/controllers/invite_html.ex:11
+#, elixir-autogen, elixir-format
+msgid "Invitation for %{name}. Create a passkey to sign in to NeuZeit without a password."
+msgstr "Einladung für %{name}. Erstellen Sie einen Passkey, um sich ohne Passwort bei NeuZeit anzumelden."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:51
+#, elixir-autogen, elixir-format
+msgid "This device already holds a passkey for this account. Sign in with it."
+msgstr "Auf diesem Gerät gibt es bereits einen Passkey für dieses Konto. Melden Sie sich damit an."
+
+#: lib/neu_zeit_web/controllers/invite_controller.ex:63
+#, elixir-autogen, elixir-format
+msgid "This invitation link was already used or has expired. Ask an administrator for a new one."
+msgstr "Dieser Einladungslink wurde bereits verwendet oder ist abgelaufen. Bitten Sie die Administration um einen neuen."

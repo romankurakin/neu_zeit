@@ -11,6 +11,7 @@ defmodule NeuZeitWeb.Problem do
     validation: "/problems/validation-error",
     timetable_constraints: "/problems/timetable-constraint-violation",
     bad_request: "/problems/bad-request",
+    unauthorized: "/problems/unauthorized",
     not_found: "/problems/not-found",
     conflict: "/problems/resource-conflict",
     unprocessable: "/problems/unprocessable-content"
