@@ -1,9 +1,11 @@
 """Regression checks for Oracle deployment data preservation and cleanup."""
 
 import copy
+import hashlib
 import importlib.util
 import io
 import json
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -180,7 +182,7 @@ class ControllerTests(unittest.TestCase):
     def test_repeat_release_keeps_database_and_credentials(self):
         self.cloud.initialize_secrets = Mock()
         with patch.object(demo, "report"):
-            self.cloud.release(self.stack, NEW, b"archive", "c" * 64)
+            self.cloud.release(self.stack, NEW, b"archive", "c" * 64, {})
         self.cloud.initialize_secrets.assert_not_called()
         operations = [
             (c.args[1], c.args[2][0]) for c in self.cloud.command.call_args_list
@@ -196,14 +198,14 @@ class ControllerTests(unittest.TestCase):
     def test_missing_host_stops_before_upload_or_commands(self):
         self.cloud.verify_hosts.side_effect = RuntimeError("database missing")
         with self.assertRaisesRegex(RuntimeError, "database missing"):
-            self.cloud.release(self.stack, NEW, b"archive", "c" * 64)
+            self.cloud.release(self.stack, NEW, b"archive", "c" * 64, {})
         self.cloud.put.assert_not_called()
         self.cloud.command.assert_not_called()
 
     def test_undeploy_marker_prevents_release(self):
         self.cloud.orm.get_stack.return_value.data.freeform_tags["destroying"] = "true"
         with self.assertRaisesRegex(RuntimeError, "Undeploy has started"):
-            self.cloud.release(self.stack, NEW, b"archive", "c" * 64)
+            self.cloud.release(self.stack, NEW, b"archive", "c" * 64, {})
         self.cloud.command.assert_not_called()
 
     def test_initial_secrets_survive_interrupted_second_upload(self):
@@ -215,6 +217,7 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.cloud.put.call_count, 1)
         payload = json.loads(self.cloud.put.call_args.args[2])
         self.assertEqual(payload["database_password"], "d" * 64)
+        self.assertRegex(payload["api_token"], r"^[0-9a-f]{64}$")
         self.assertTrue(self.cloud.put.call_args.kwargs["create_only"])
 
     def test_existing_secrets_are_never_overwritten(self):
@@ -224,6 +227,42 @@ class ControllerTests(unittest.TestCase):
         ]
         self.cloud.initialize_secrets(self.output)
         self.cloud.put.assert_not_called()
+
+    def test_sign_in_settings_reach_the_bucket_before_the_application_deploys(self):
+        self.cloud.update_tags = Mock()
+        events = []
+        self.cloud.put.side_effect = lambda bucket, name, *a, **k: events.append(name)
+        self.cloud.command.side_effect = lambda output, role, arguments: events.append(
+            role + " " + arguments[0]
+        )
+        settings = {"ADMIN_EMAIL": "admin@example.com", "SMTP_PASSWORD": "a $b #c"}
+        with patch.object(demo, "report"):
+            self.cloud.release(self.stack, NEW, b"archive", "c" * 64, settings)
+        self.assertEqual(
+            events,
+            [
+                "database backup",
+                "releases/" + NEW + ".tar.gz",
+                "settings/sign-in.json",
+                "application deploy",
+            ],
+        )
+        upload = self.cloud.put.call_args_list[1]
+        self.assertEqual(json.loads(upload.args[2]), settings)
+        # Each deploy replaces the object, so later settings can reach the host.
+        self.assertNotIn("create_only", upload.kwargs)
+        self.cloud.update_tags.assert_called_once_with(
+            "stack", {"sign-in-ready": "true"}
+        )
+
+    def test_failed_application_deploy_does_not_mark_sign_in_ready(self):
+        self.cloud.update_tags = Mock()
+        self.cloud.command.side_effect = [None, RuntimeError("Run Command failed")]
+        with self.assertRaisesRegex(RuntimeError, "Run Command failed"):
+            self.cloud.release(
+                self.stack, NEW, b"archive", "c" * 64, {"ADMIN_EMAIL": "a@example.com"}
+            )
+        self.cloud.update_tags.assert_not_called()
 
     def test_remote_timeout_retains_operation_lock(self):
         class ServiceError(Exception):
@@ -299,6 +338,53 @@ class ControllerTests(unittest.TestCase):
         with patch.object(demo, "report"):
             self.cloud.destroy(self.stack)
         self.assertEqual(events, ["stop", "purge", "destroy", "forget"])
+
+
+class SignInSettingsTests(unittest.TestCase):
+    def test_only_set_sign_in_variables_are_taken_from_the_environment(self):
+        settings = demo.sign_in_settings(
+            {
+                "ADMIN_EMAIL": "admin@example.com",
+                "SMTP_HOST": "",
+                "SMTP_PORT": "465",
+                "SMTP_PASSWORD": "abcd efgh $ijk #lmn",
+                "HOME": "/home/operator",
+            }
+        )
+        self.assertEqual(
+            settings,
+            {
+                "ADMIN_EMAIL": "admin@example.com",
+                "SMTP_PORT": "465",
+                "SMTP_PASSWORD": "abcd efgh $ijk #lmn",
+            },
+        )
+
+    def test_unsupported_values_are_rejected_without_echoing_them(self):
+        for name, value in [
+            ("ADMIN_EMAIL", "administrator"),
+            ("ADMIN_EMAIL", "a@example.com\nAPI_TOKEN=open"),
+            ("MAIL_FROM", "NeuZeit <a@example.com>"),
+            ("SMTP_HOST", "smtp.example.com:587"),
+            ("SMTP_PORT", "70000"),
+            ("SMTP_PASSWORD", "it's"),
+            ("SMTP_PASSWORD", "ends with \\"),
+            ("SMTP_PASSWORD", "x" * 256),
+        ]:
+            with (
+                self.subTest(name=name, value=value),
+                self.assertRaises(RuntimeError) as raised,
+            ):
+                demo.sign_in_settings({name: value})
+            self.assertIn(name, str(raised.exception))
+            self.assertNotIn(value, str(raised.exception))
+
+    def test_deploy_needs_an_administrator_until_one_reached_the_installation(self):
+        for stack in (None, NS(freeform_tags={"database-ready": "true"})):
+            with self.assertRaisesRegex(RuntimeError, "ADMIN_EMAIL"):
+                demo.require_administrator(stack, {})
+        demo.require_administrator(None, {"ADMIN_EMAIL": "admin@example.com"})
+        demo.require_administrator(NS(freeform_tags={"sign-in-ready": "true"}), {})
 
 
 class JobTests(unittest.TestCase):
@@ -482,6 +568,13 @@ class ConsoleTests(unittest.TestCase):
         self.assertIn("StrictHostKeyChecking=accept-new", self.calls[-1])
         self.assertEqual(self.calls[-1][-2:], ["console", "iex"])
 
+    def test_sign_in_link_opens_on_the_application_host(self):
+        with patch.object(demo, "report"):
+            self.cloud.console(NS(id="stack"), "application", "sign-in-link", "8.8.8.8")
+        self.assertEqual(self.calls[-1][-2:], ["console", "sign-in-link"])
+        with self.assertRaisesRegex(RuntimeError, "sign-in-link require"):
+            self.cloud.console(NS(id="stack"), "database", "sign-in-link", "8.8.8.8")
+
     def test_session_creation_failure_still_revokes_access_and_removes_key(self):
         self.cloud.bastion.get_session.return_value.data.lifecycle_state = "FAILED"
         with self.assertRaisesRegex(RuntimeError, "session failed"):
@@ -526,7 +619,7 @@ class HostTests(unittest.TestCase):
             json.dumps({"slot": "blue", "revision": OLD})
         )
 
-    def deployment(self, *, fail_at=None):
+    def deployment(self, *, fail_at=None, revision=NEW):
         archive = io.BytesIO()
         with tarfile.open(fileobj=archive, mode="w:gz"):
             pass
@@ -554,11 +647,12 @@ class HostTests(unittest.TestCase):
                 host.subprocess, "run", return_value=NS(stdout=OLD + "\n" + NEW)
             ),
         ):
+            digest = host.hashlib.sha256(payload).hexdigest()
             if fail_at:
                 with self.assertRaises(RuntimeError):
-                    host.deploy({}, NEW, host.hashlib.sha256(payload).hexdigest())
+                    host.deploy({}, revision, digest)
             else:
-                host.deploy({}, NEW, host.hashlib.sha256(payload).hexdigest())
+                host.deploy({}, revision, digest)
         return calls, activated
 
     def test_success_updates_application_slot_without_touching_database(self):
@@ -566,10 +660,37 @@ class HostTests(unittest.TestCase):
         self.assertFalse(any(c[0] == "database" for c in calls))
         self.assertEqual(
             json.loads((self.root / "current.json").read_text()),
-            {"slot": "green", "revision": NEW},
+            {
+                "slot": "green",
+                "revision": NEW,
+                "environment": hashlib.sha256(b"stable credentials").hexdigest(),
+            },
         )
         self.assertEqual(
             (self.root / "application.env").read_text(), "stable credentials"
+        )
+
+    def test_same_revision_starts_new_containers_only_for_a_changed_environment(self):
+        self.deployment(revision=OLD)
+        current = json.loads((self.root / "current.json").read_text())
+        self.assertEqual(current["slot"], "green")
+        calls, _ = self.deployment(revision=OLD)
+        self.assertEqual(calls, [])
+        with (self.root / "application.env").open("a") as environment:
+            environment.write("\nSMTP_HOST='smtp.example.com'\n")
+        calls, _ = self.deployment(revision=OLD)
+        self.assertTrue(any(c[1][:1] == ("up",) for c in calls))
+        current = json.loads((self.root / "current.json").read_text())
+        self.assertEqual(current["slot"], "blue")
+
+    def test_sign_in_link_is_printed_by_the_running_application(self):
+        with (
+            patch.object(host.subprocess, "run", return_value=NS(stdout="abc\n")),
+            patch.object(host.os, "execvp") as execvp,
+        ):
+            host.console({"role": "application"}, "sign-in-link")
+        execvp.assert_called_once_with(
+            "docker", ["docker", "exec", "abc", "/app/bin/sign-in-link"]
         )
 
     def test_release_checks_avoid_pages_that_need_sign_in(self):
@@ -612,6 +733,109 @@ class HostTests(unittest.TestCase):
         path = self.root / "secrets"
         host.write(path, "secret")
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+
+class ApplicationEnvironmentTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.addCleanup(self.temp.cleanup)
+        self.root_patch = patch.object(host, "ROOT", self.root)
+        self.root_patch.start()
+        self.addCleanup(self.root_patch.stop)
+        self.path = self.root / "application.env"
+        self.bootstrap = {
+            "database_password": "d" * 64,
+            "secret_key_base": "e" * 128,
+            "api_token": "a" * 64,
+            "hostname": "192-0-2-1.sslip.io",
+        }
+        self.settings = {"ADMIN_EMAIL": "admin@example.com"}
+
+    def initialize(self):
+        objects = {
+            "bootstrap/application.json": self.bootstrap,
+            "settings/sign-in.json": self.settings,
+        }
+        with patch.object(
+            host, "fetch", side_effect=lambda _, name, __: json.dumps(objects[name])
+        ):
+            host.initialize({"role": "application"})
+
+    def test_first_deploy_writes_a_private_environment_with_sign_in_settings(self):
+        self.settings = {
+            "ADMIN_EMAIL": "admin@example.com",
+            "SMTP_HOST": "smtp.example.com",
+            "SMTP_PASSWORD": "abcd efgh $ijk #lmn",
+        }
+        self.initialize()
+        self.assertEqual(
+            self.path.read_text().splitlines(),
+            [
+                "DATABASE_URL='ecto://postgres:" + "d" * 64 + "@10.42.0.20/neu_zeit'",
+                "SECRET_KEY_BASE='" + "e" * 128 + "'",
+                "PHX_HOST='192-0-2-1.sslip.io'",
+                "API_TOKEN='" + "a" * 64 + "'",
+                "ADMIN_EMAIL='admin@example.com'",
+                "SMTP_HOST='smtp.example.com'",
+                "SMTP_PASSWORD='abcd efgh $ijk #lmn'",
+            ],
+        )
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual((self.root / "hostname").read_text(), "192-0-2-1.sslip.io")
+
+    def test_repeat_deploy_adds_missing_keys_and_keeps_existing_values(self):
+        # The format written before sign-in existed, plus a deliberately empty token.
+        existing = (
+            "DATABASE_URL=ecto://postgres:stable@10.42.0.20/neu_zeit\n"
+            "SECRET_KEY_BASE=stable\n"
+            "PHX_HOST=192-0-2-1.sslip.io\n"
+            "API_TOKEN="
+        )
+        self.path.write_text(existing)
+        (self.root / "hostname").write_text("stable")
+        self.settings = {"ADMIN_EMAIL": "admin@example.com", "SMTP_PORT": "465"}
+        self.initialize()
+        self.assertEqual(
+            self.path.read_text(),
+            existing + "\nADMIN_EMAIL='admin@example.com'\nSMTP_PORT='465'\n",
+        )
+        written = self.path.read_text()
+        # Later values never replace earlier ones; only new names are added.
+        self.settings = {"ADMIN_EMAIL": "other@example.com", "SMTP_PORT": "587"}
+        self.initialize()
+        self.assertEqual(self.path.read_text(), written)
+        self.assertEqual((self.root / "hostname").read_text(), "stable")
+
+    def test_installation_from_before_api_tokens_gets_one_stable_token(self):
+        del self.bootstrap["api_token"]
+        self.path.write_text("SECRET_KEY_BASE=stable\n")
+        self.initialize()
+        tokens = re.findall(
+            r"^API_TOKEN='([0-9a-f]{64})'$", self.path.read_text(), re.M
+        )
+        self.assertEqual(len(tokens), 1)
+        written = self.path.read_text()
+        self.initialize()
+        self.assertEqual(self.path.read_text(), written)
+
+    def test_missing_administrator_stops_the_deploy(self):
+        self.settings = {}
+        with self.assertRaisesRegex(RuntimeError, "ADMIN_EMAIL"):
+            self.initialize()
+
+    def test_unsafe_settings_never_reach_the_environment(self):
+        self.path.write_text("ADMIN_EMAIL='admin@example.com'\n")
+        for settings in (
+            {"SMTP_PASSWORD": "x'\nAPI_TOKEN='open"},
+            {"SMTP_PASSWORD": "x\\"},
+            {"PHX_HOST": "attacker.example"},
+            {"SMTP_PORT": 465},
+        ):
+            self.settings = settings
+            with self.subTest(settings=settings), self.assertRaises(RuntimeError):
+                self.initialize()
+            self.assertEqual(self.path.read_text(), "ADMIN_EMAIL='admin@example.com'\n")
 
 
 if __name__ == "__main__":

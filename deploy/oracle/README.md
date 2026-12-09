@@ -36,6 +36,7 @@ bash deploy/oracle/demo.sh deploy --revision HEAD
 bash deploy/oracle/demo.sh console
 bash deploy/oracle/demo.sh console --tool iex
 bash deploy/oracle/demo.sh console --role database --tool psql
+bash deploy/oracle/demo.sh console --tool sign-in-link
 bash deploy/oracle/demo.sh undeploy
 ```
 
@@ -44,6 +45,36 @@ Deploy uses a committed revision. First deploy creates two servers and stable cr
 Console creates a disposable local key and a Bastion session for your public IP, then removes the session and key on exit. Access expires after 30 minutes. One console session is allowed at a time. IP detection uses api.ipify.org; `--client-ip ADDRESS` overrides it. SSH is open only to Bastion's private endpoint. Operators have full server access and must be trusted.
 
 Undeploy deletes servers, database data, backups, buckets, network, deployment IAM resources and the stack. CI access, its empty parent compartment, account credentials and Oracle audit records remain so another deploy can run. Failed cleanup retains state and can be retried. Missing hosts never trigger automatic database replacement. After an interrupted operation, inspect Resource Manager and Run Command; once all work has stopped, use `bash deploy/oracle/demo.sh unlock`.
+
+## Sign-in
+
+Pages need sign-in and the API a bearer token. Deploy reads the first administrator and optional SMTP settings from your shell, never from the repository. Set `ADMIN_EMAIL` for the first deploy, so run that one locally or in Cloud Shell; later deploys, including GitHub Actions, may omit it:
+
+```sh
+export ADMIN_EMAIL=you@example.com
+bash deploy/oracle/demo.sh deploy --revision HEAD
+```
+
+For sign-in letters, also set SMTP before a deploy. Port 465 opens TLS at once; other ports, usually 587, use STARTTLS. `MAIL_FROM` defaults to `SMTP_USERNAME`. `read -rs` keeps the password out of shell history:
+
+```sh
+export SMTP_HOST=smtp.example.com SMTP_PORT=587 SMTP_USERNAME=you@example.com MAIL_FROM=you@example.com
+read -rs SMTP_PASSWORD && export SMTP_PASSWORD
+```
+
+Values must be printable ASCII without `'` or `\`. Deploy passes them through the private artifacts bucket into `/opt/neu-zeit/application.env`, beside the generated `API_TOKEN` for `/api`. Repeat deploys add only names the file lacks; existing values stay, including an emptied `API_TOKEN`, which closes the API. Deploy starts new containers when the file changed, even for the same revision. To change or clear a value, edit the file in the root shell of `bash deploy/oracle/demo.sh console`, then deploy. The same shell shows the token: `grep API_TOKEN /opt/neu-zeit/application.env`.
+
+Without SMTP, `console --tool sign-in-link` prints a link for `ADMIN_EMAIL` that works once, for 15 minutes. It runs `bin/sign-in-link` in the live application container through Bastion, so the link appears only in your terminal; Run Command output would keep it in Oracle's command history.
+
+Cloud-init writes `host.py` and the Compose files once, when it creates the servers; deploys keep those copies. Servers created before sign-in neither write these settings nor pass the release check, which used `/terms`, so a sign-in release fails there and the previous one keeps running. Undeploy and deploy again, which drops the data, or update the application server once in the `console` shell:
+
+```sh
+cd /opt/neu-zeit
+printf "ADMIN_EMAIL='%s'\nAPI_TOKEN='%s'\n" you@example.com "$(openssl rand -hex 32)" >> application.env
+sed -i 's|/terms|/health|' host.py compose.application.yaml
+```
+
+Then deploy with `ADMIN_EMAIL` set. Those servers lack `--tool sign-in-link`; in their shell console, run `docker exec "$(docker ps -q --filter label=com.docker.compose.service=application)" /app/bin/sign-in-link`.
 
 ## Limits and backups
 

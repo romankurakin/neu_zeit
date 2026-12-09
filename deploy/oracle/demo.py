@@ -26,6 +26,18 @@ NAME = "neu-zeit-demo"
 OWNER = "neu-zeit-deployment"
 ACTIVE = {"ACCEPTED", "IN_PROGRESS", "CANCELING"}
 GIB = 1024**3
+# Sign-in settings come from the operator's environment, never from the
+# repository or command arguments. The application reads the same names.
+SETTINGS = (
+    "ADMIN_EMAIL",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USERNAME",
+    "SMTP_PASSWORD",
+    "MAIL_FROM",
+)
+# host.py writes values in single quotes: printable ASCII without ' or \.
+PRINTABLE = r"[\x20-\x26\x28-\x5b\x5d-\x7e]{1,255}"
 
 
 def report(message):
@@ -95,6 +107,41 @@ def source_archive(revision):
     if len(data) > 100 * 1024**2:
         raise RuntimeError("Source archive exceeds 100 MiB")
     return sha, data, hashlib.sha256(data).hexdigest()
+
+
+def valid_setting(name, value):
+    if not re.fullmatch(PRINTABLE, value):
+        return False
+    if name in ("ADMIN_EMAIL", "MAIL_FROM"):
+        return re.fullmatch(r"[^@\s]+@[^@\s]+", value) is not None
+    if name == "SMTP_HOST":
+        return re.fullmatch(r"[A-Za-z0-9.-]+", value) is not None
+    if name == "SMTP_PORT":
+        return value.isdigit() and 0 < int(value) < 65536
+    return True
+
+
+def sign_in_settings(environ):
+    """Set, non-empty sign-in settings. Errors name the variable, never its value."""
+    settings = {name: environ[name] for name in SETTINGS if environ.get(name)}
+    for name, value in settings.items():
+        if not valid_setting(name, value):
+            raise RuntimeError(
+                name + " is not supported: use printable ASCII without ' or \\, "
+                "one @ in addresses, a host name and a port number"
+            )
+    return settings
+
+
+def require_administrator(stack, settings):
+    """Nobody can sign in until one deploy has delivered ADMIN_EMAIL."""
+    if "ADMIN_EMAIL" not in settings and not (
+        stack and stack.freeform_tags.get("sign-in-ready")
+    ):
+        raise RuntimeError(
+            "Set ADMIN_EMAIL to the first administrator's address; "
+            "this installation has none yet"
+        )
 
 
 def check_capacity(instances, volumes, stored_bytes, *, new_installation):
@@ -630,6 +677,7 @@ class Cloud:
                 {
                     "database_password": password,
                     "secret_key_base": secrets.token_hex(64),
+                    "api_token": secrets.token_hex(32),
                     "hostname": output["application_ip"].replace(".", "-")
                     + ".sslip.io",
                 }
@@ -637,7 +685,7 @@ class Cloud:
             create_only=True,
         )
 
-    def release(self, stack, revision, archive, digest):
+    def release(self, stack, revision, archive, digest, settings):
         output = self.outputs(stack)
         self.verify_hosts(stack, output)
         current = self.orm.get_stack(stack.id).data
@@ -659,7 +707,14 @@ class Cloud:
                     self.namespace, output["artifacts"], obj.name
                 )
         self.put(output["artifacts"], "releases/" + revision + ".tar.gz", archive)
+        # The host adds settings application.env lacks and keeps existing values,
+        # so this object only has to carry what this deploy supplies.
+        self.put(
+            output["artifacts"], "settings/sign-in.json", json.dumps(settings).encode()
+        )
         self.command(output, "application", ["deploy", revision, digest])
+        if "ADMIN_EMAIL" in settings and not current.freeform_tags.get("sign-in-ready"):
+            self.update_tags(stack.id, {"sign-in-ready": "true"})
         report(
             "Deployed "
             + revision
@@ -701,13 +756,14 @@ class Cloud:
 
     def console(self, stack, role, tool, client_ip=None):
         if (
-            tool == "iex"
+            tool in ("iex", "sign-in-link")
             and role != "application"
             or tool == "psql"
             and role != "database"
         ):
             raise RuntimeError(
-                "IEx requires --role application; psql requires --role database"
+                "IEx and sign-in-link require --role application; "
+                "psql requires --role database"
             )
         if not client_ip:
             with urllib.request.urlopen(
@@ -1010,7 +1066,9 @@ def main():
     parser.add_argument(
         "--role", choices=["application", "database"], default="application"
     )
-    parser.add_argument("--tool", choices=["shell", "iex", "psql"], default="shell")
+    parser.add_argument(
+        "--tool", choices=["shell", "iex", "psql", "sign-in-link"], default="shell"
+    )
     parser.add_argument(
         "--client-ip",
         help="Public IPv4 address; otherwise detected using api.ipify.org",
@@ -1022,14 +1080,16 @@ def main():
         report("Resource Manager configuration: " + str(args.output))
         return
     release = source_archive(args.revision) if args.operation == "deploy" else None
+    settings = sign_in_settings(os.environ) if args.operation == "deploy" else {}
     cloud = Cloud()
     stack = cloud.find_stack()
     if args.operation == "deploy":
+        require_administrator(stack, settings)
         domains = cloud.preflight(stack)
         stack = stack or cloud.create_stack(domains)
         with cloud.locked(stack):
             cloud.provision(stack)
-            cloud.release(stack, *release)
+            cloud.release(stack, *release, settings)
     elif args.operation == "undeploy":
         if not stack:
             report("No Oracle demo stack exists")
