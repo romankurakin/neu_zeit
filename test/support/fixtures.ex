@@ -221,9 +221,9 @@ defmodule NeuZeit.Fixtures do
   end
 
   @doc "The administrator named by `ADMIN_EMAIL` in the test configuration."
-  def admin_fixture, do: NeuZeit.Accounts.get_or_create_admin()
+  def admin_fixture, do: NeuZeit.Accounts.configured_admin()
 
-  @doc "An account whose address is not `ADMIN_EMAIL`, such as a former administrator."
+  @doc "Another administrator, added in the interface."
   def user_fixture(attrs \\ %{}) do
     {:ok, user} =
       %NeuZeit.Accounts.User{}

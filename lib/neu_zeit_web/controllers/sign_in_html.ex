@@ -5,6 +5,9 @@ defmodule NeuZeitWeb.SignInHTML do
     ~H"""
     <Layouts.focus flash={@flash} current_path={~p"/sign-in"}>
       <h1 class="type-title">{gettext("Sign in")}</h1>
+      <p :if={@current_user} id="sign-in-again">
+        {gettext("Sign in again to confirm a change to administrators or passkeys.")}
+      </p>
       <.passkey_button
         id="passkey-sign-in"
         ceremony="sign-in"
@@ -25,7 +28,7 @@ defmodule NeuZeitWeb.SignInHTML do
           type="email"
           name="email"
           id="sign-in-email"
-          value=""
+          value={@current_user && @current_user.email}
           label={gettext("Email")}
           autocomplete="email"
           required
@@ -62,6 +65,29 @@ defmodule NeuZeitWeb.SignInHTML do
   end
 
   @doc """
+  Tells why the controls of a page are off: changing administrators and
+  passkeys needs a recent sign-in. The link signs in again and returns to the
+  page.
+  """
+  attr :return_to, :string, required: true
+
+  def recent_sign_in_notice(assigns) do
+    ~H"""
+    <div id="recent-sign-in-notice" role="status" class="alert mb-4 flex flex-wrap justify-between">
+      <span>
+        {gettext(
+          "To change anything here, sign in again: the last sign-in was over %{minutes} minutes ago.",
+          minutes: NeuZeit.Accounts.recent_sign_in_minutes()
+        )}
+      </span>
+      <.link href={~p"/sign-in?#{[return_to: @return_to]}"} class="btn btn-sm">
+        {gettext("Sign in again")}
+      </.link>
+    </div>
+    """
+  end
+
+  @doc """
   Renders a button that runs a passkey ceremony in `assets/js/passkey.ts`, and
   the line where the script reports a failure. `label_input` names an input
   whose text becomes the new passkey's label.
@@ -72,6 +98,7 @@ defmodule NeuZeitWeb.SignInHTML do
   attr :response_url, :string, required: true
   attr :label_input, :string, default: nil
   attr :class, :any, default: "btn btn-primary w-full"
+  attr :disabled, :boolean, default: false
   slot :inner_block, required: true
 
   def passkey_button(assigns) do
@@ -81,6 +108,7 @@ defmodule NeuZeitWeb.SignInHTML do
       type="button"
       class={@class}
       aria-describedby={"#{@id}-status"}
+      disabled={@disabled}
       data-passkey={@ceremony}
       data-challenge-url={@challenge_url}
       data-response-url={@response_url}

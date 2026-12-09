@@ -47,8 +47,8 @@ if config_env() == :prod do
 
   config :neu_zeit, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
-  # Without API_TOKEN the API answers every request with 401. Without
-  # ADMIN_EMAIL nobody signs in.
+  # Without API_TOKEN the API answers every request with 401. ADMIN_EMAIL names
+  # the first administrator, who adds the others in the interface.
   config :neu_zeit,
     api_token: System.get_env("API_TOKEN"),
     admin_email: System.get_env("ADMIN_EMAIL"),

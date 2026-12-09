@@ -29,7 +29,7 @@ defmodule NeuZeit.Release do
 
     {:ok, result, _apps} =
       Ecto.Migrator.with_repo(repo, fn _repo ->
-        with %NeuZeit.Accounts.User{} = user <- NeuZeit.Accounts.get_or_create_admin() do
+        with %NeuZeit.Accounts.User{} = user <- NeuZeit.Accounts.configured_admin() do
           {user, NeuZeit.Accounts.create_login_token(user)}
         end
       end)

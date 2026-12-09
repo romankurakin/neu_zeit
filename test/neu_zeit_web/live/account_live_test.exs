@@ -54,6 +54,25 @@ defmodule NeuZeitWeb.AccountLiveTest do
     assert json_response(conn, 422)["error"] =~ "not added"
   end
 
+  test "needs a recent sign-in to change passkeys", %{conn: conn} do
+    {_conn, _authenticator} = add_passkey(conn, "MacBook")
+    [passkey] = NeuZeit.Accounts.list_passkeys(NeuZeit.Fixtures.admin_fixture())
+    age_sign_in()
+
+    {:ok, view, _html} = live(conn, ~p"/account")
+    assert has_element?(view, "#recent-sign-in-notice a[href='/sign-in?return_to=%2Faccount']")
+    assert has_element?(view, "#passkey-register[disabled]")
+    assert has_element?(view, "#passkeys button[disabled]", "Delete")
+
+    # A page left open past the limit still refuses.
+    render_click(view, "delete_prompt", %{"id" => passkey.id})
+    assert render_click(view, "delete_confirm", %{}) =~ "Sign in again to change passkeys."
+    assert has_element?(view, "#passkeys td", "MacBook")
+
+    conn = post(conn, ~p"/account/passkeys/challenge", %{})
+    assert json_response(conn, 403)["error"] =~ "Sign in again"
+  end
+
   @tag :signed_out
   test "needs a sign-in", %{conn: conn} do
     assert conn |> post(~p"/account/passkeys/challenge", %{}) |> redirected_to() == ~p"/sign-in"

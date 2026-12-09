@@ -7,6 +7,8 @@ defmodule NeuZeitWeb.PasskeyController do
 
   @challenge "passkey_registration"
 
+  plug :require_recent_sign_in
+
   def challenge(conn, _params) do
     user = %{
       conn.assigns.current_user
@@ -36,6 +38,18 @@ defmodule NeuZeitWeb.PasskeyController do
         conn
         |> put_status(:unprocessable_entity)
         |> json(%{error: gettext("The passkey was not added. Try again.")})
+    end
+  end
+
+  # A stolen session must not add its own passkey.
+  defp require_recent_sign_in(conn, _opts) do
+    if Accounts.recent_sign_in?(conn.assigns.current_user) do
+      conn
+    else
+      conn
+      |> put_status(:forbidden)
+      |> json(%{error: gettext("Sign in again to add a passkey, then try once more.")})
+      |> halt()
     end
   end
 end

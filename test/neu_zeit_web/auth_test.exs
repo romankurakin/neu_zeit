@@ -43,9 +43,8 @@ defmodule NeuZeitWeb.AuthTest do
       assert conn |> get(~p"/rooms") |> redirected_to() == ~p"/sign-in"
     end
 
-    test "close for an address that is no longer ADMIN_EMAIL", %{conn: conn} do
-      assert conn |> sign_in(user_fixture()) |> get(~p"/rooms") |> redirected_to() ==
-               ~p"/sign-in"
+    test "open for an added administrator", %{conn: conn} do
+      assert {:ok, _view, _html} = conn |> sign_in(user_fixture()) |> live(~p"/rooms")
     end
 
     test "check the account again when a LiveView connects" do

@@ -165,7 +165,7 @@ msgstr "Предмет"
 #: lib/neu_zeit_web/live/course_live/index.ex:140
 #: lib/neu_zeit_web/live/teaching_type_live/index.ex:157
 #: lib/neu_zeit_web/live/term_live/show.ex:414
-#: lib/neu_zeit_web/nav.ex:105
+#: lib/neu_zeit_web/nav.ex:110
 #, elixir-autogen, elixir-format
 msgid "Courses"
 msgstr "Предметы"
@@ -180,13 +180,13 @@ msgstr "Создать первый семестр"
 msgid "Created %{name}."
 msgstr "Создано: %{name}."
 
-#: lib/neu_zeit_web/components/layouts.ex:276
+#: lib/neu_zeit_web/components/layouts.ex:277
 #, elixir-autogen, elixir-format
 msgid "Current term"
 msgstr "Текущий семестр"
 
-#: lib/neu_zeit_web/live/account_live.ex:87
-#: lib/neu_zeit_web/live/account_live.ex:127
+#: lib/neu_zeit_web/live/account_live/show.ex:105
+#: lib/neu_zeit_web/live/account_live/show.ex:146
 #: lib/neu_zeit_web/live/course_live/index.ex:199
 #: lib/neu_zeit_web/live/course_live/index.ex:247
 #: lib/neu_zeit_web/live/people_live/index.ex:271
@@ -281,7 +281,7 @@ msgstr "Информация"
 msgid "Kind"
 msgstr "Вид"
 
-#: lib/neu_zeit_web/components/layouts.ex:249
+#: lib/neu_zeit_web/components/layouts.ex:250
 #: lib/neu_zeit_web/components/ui/errors.ex:343
 #: lib/neu_zeit_web/live/course_live/show.ex:358
 #: lib/neu_zeit_web/live/course_live/show.ex:382
@@ -308,7 +308,7 @@ msgstr "Последний день"
 
 #: lib/neu_zeit_web/components/ui/errors.ex:301
 #: lib/neu_zeit_web/components/ui/errors.ex:303
-#: lib/neu_zeit_web/live/account_live.ex:74
+#: lib/neu_zeit_web/live/account_live/show.ex:91
 #: lib/neu_zeit_web/live/people_live/index.ex:251
 #: lib/neu_zeit_web/live/people_live/index.ex:295
 #: lib/neu_zeit_web/live/plan_live/index.ex:174
@@ -398,7 +398,7 @@ msgid "Over"
 msgstr "Избыток"
 
 #: lib/neu_zeit_web/live/plan_live/show.ex:792
-#: lib/neu_zeit_web/nav.ex:32
+#: lib/neu_zeit_web/nav.ex:37
 #, elixir-autogen, elixir-format
 msgid "Overview"
 msgstr "Обзор"
@@ -453,7 +453,7 @@ msgstr "Название аудитории"
 #: lib/neu_zeit_web/live/room_live/index.ex:212
 #: lib/neu_zeit_web/live/room_live/index.ex:229
 #: lib/neu_zeit_web/live/room_live/index.ex:339
-#: lib/neu_zeit_web/nav.ex:104
+#: lib/neu_zeit_web/nav.ex:109
 #, elixir-autogen, elixir-format
 msgid "Rooms"
 msgstr "Аудитории"
@@ -512,7 +512,7 @@ msgstr "Занятие"
 #: lib/neu_zeit_web/live/session_live/index.ex:156
 #: lib/neu_zeit_web/live/slot_profile_live/index.ex:260
 #: lib/neu_zeit_web/live/workload_live/index.ex:353
-#: lib/neu_zeit_web/nav.ex:37
+#: lib/neu_zeit_web/nav.ex:42
 #, elixir-autogen, elixir-format
 msgid "Sessions"
 msgstr "Занятия"
@@ -565,16 +565,16 @@ msgstr "Учебные недели"
 
 #: lib/neu_zeit_web/components/ui/errors.ex:306
 #: lib/neu_zeit_web/live/term_live/index.ex:160
-#: lib/neu_zeit_web/nav.ex:29
+#: lib/neu_zeit_web/nav.ex:34
 #, elixir-autogen, elixir-format
 msgid "Term"
 msgstr "Семестр"
 
-#: lib/neu_zeit_web/components/layouts.ex:269
+#: lib/neu_zeit_web/components/layouts.ex:270
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:212
 #: lib/neu_zeit_web/live/term_live/index.ex:15
 #: lib/neu_zeit_web/live/term_live/index.ex:138
-#: lib/neu_zeit_web/nav.ex:99
+#: lib/neu_zeit_web/nav.ex:104
 #, elixir-autogen, elixir-format
 msgid "Terms"
 msgstr "Семестры"
@@ -734,7 +734,7 @@ msgstr "Профиль «%{name}» ещё назначен занятию."
 #: lib/neu_zeit_web/live/availability_live/index.ex:107
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:204
 #: lib/neu_zeit_web/live/term_live/show.ex:415
-#: lib/neu_zeit_web/nav.ex:34
+#: lib/neu_zeit_web/nav.ex:39
 #, elixir-autogen, elixir-format
 msgid "Availability"
 msgstr "Доступность"
@@ -747,7 +747,7 @@ msgstr "Доступность"
 msgid "Choose a teacher"
 msgstr "Выберите преподавателя"
 
-#: lib/neu_zeit_web/live/account_live.ex:121
+#: lib/neu_zeit_web/live/account_live/show.ex:140
 #: lib/neu_zeit_web/live/course_live/index.ex:241
 #: lib/neu_zeit_web/live/people_live/index.ex:362
 #: lib/neu_zeit_web/live/plan_live/index.ex:236
@@ -902,7 +902,7 @@ msgstr "План"
 #: lib/neu_zeit_web/live/plan_live/index.ex:20
 #: lib/neu_zeit_web/live/plan_live/index.ex:150
 #: lib/neu_zeit_web/live/term_live/show.ex:125
-#: lib/neu_zeit_web/nav.ex:43
+#: lib/neu_zeit_web/nav.ex:48
 #, elixir-autogen, elixir-format
 msgid "Plans"
 msgstr "Планы"
@@ -1038,7 +1038,7 @@ msgstr "Разнесены"
 #: lib/neu_zeit_web/live/calendar_live/index.ex:23
 #: lib/neu_zeit_web/live/calendar_live/index.ex:447
 #: lib/neu_zeit_web/live/plan_live/show.ex:827
-#: lib/neu_zeit_web/nav.ex:44
+#: lib/neu_zeit_web/nav.ex:49
 #, elixir-autogen, elixir-format
 msgid "Calendar"
 msgstr "Календарь"
@@ -1054,7 +1054,8 @@ msgstr "Всё"
 msgid "Nothing scheduled"
 msgstr "Ничего не запланировано"
 
-#: lib/neu_zeit_web/live/account_live.ex:75
+#: lib/neu_zeit_web/live/account_live/show.ex:92
+#: lib/neu_zeit_web/live/administrator_live/index.ex:139
 #: lib/neu_zeit_web/live/calendar_live/index.ex:876
 #: lib/neu_zeit_web/live/exception_live/index.ex:151
 #, elixir-autogen, elixir-format
@@ -1116,7 +1117,7 @@ msgstr "Разовых изменений нет"
 
 #: lib/neu_zeit_web/live/exception_live/index.ex:22
 #: lib/neu_zeit_web/live/exception_live/index.ex:165
-#: lib/neu_zeit_web/nav.ex:45
+#: lib/neu_zeit_web/nav.ex:50
 #, elixir-autogen, elixir-format
 msgid "One-off changes"
 msgstr "Разовые изменения"
@@ -1135,17 +1136,17 @@ msgstr "Причина"
 msgid "Revert this change?"
 msgstr "Отменить это изменение?"
 
-#: lib/neu_zeit_web/components/layouts.ex:346
+#: lib/neu_zeit_web/components/layouts.ex:347
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr "Тёмная тема"
 
-#: lib/neu_zeit_web/components/layouts.ex:344
+#: lib/neu_zeit_web/components/layouts.ex:345
 #, elixir-autogen, elixir-format
 msgid "Follow the system theme"
 msgstr "Как в системе"
 
-#: lib/neu_zeit_web/components/layouts.ex:345
+#: lib/neu_zeit_web/components/layouts.ex:346
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr "Светлая тема"
@@ -1171,6 +1172,8 @@ msgid "Edit room"
 msgstr "Изменить аудиторию"
 
 #: lib/neu_zeit_web/components/ui/transfer_list.ex:62
+#: lib/neu_zeit_web/live/administrator_live/index.ex:150
+#: lib/neu_zeit_web/live/administrator_live/index.ex:184
 #: lib/neu_zeit_web/live/course_live/show.ex:410
 #: lib/neu_zeit_web/live/term_live/settings.ex:264
 #, elixir-autogen, elixir-format
@@ -1183,6 +1186,7 @@ msgid "Rename plan"
 msgstr "Переименовать план"
 
 #: lib/neu_zeit_web/components/ui/transfer_list.ex:62
+#: lib/neu_zeit_web/live/administrator_live/index.ex:171
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr "Добавить"
@@ -1857,7 +1861,7 @@ msgstr "Профиль времени: %{name}"
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:209
 #: lib/neu_zeit_web/live/slot_profile_live/index.ex:20
 #: lib/neu_zeit_web/live/slot_profile_live/index.ex:204
-#: lib/neu_zeit_web/nav.ex:35
+#: lib/neu_zeit_web/nav.ex:40
 #, elixir-autogen, elixir-format
 msgid "Time profiles"
 msgstr "Профили времени"
@@ -2166,7 +2170,7 @@ msgstr "Обозначение"
 msgid "Session placement"
 msgstr "Размещение занятий"
 
-#: lib/neu_zeit_web/components/layouts.ex:323
+#: lib/neu_zeit_web/components/layouts.ex:324
 #, elixir-autogen, elixir-format
 msgid "The page could not be updated"
 msgstr "Не удалось обновить страницу"
@@ -2223,6 +2227,7 @@ msgstr "Аудитории для проверки"
 msgid "Choose a building"
 msgstr "Выберите здание"
 
+#: lib/neu_zeit_web/live/administrator_live/index.ex:170
 #: lib/neu_zeit_web/live/course_live/show.ex:340
 #, elixir-autogen, elixir-format
 msgid "Adding"
@@ -2349,7 +2354,7 @@ msgstr "Остальные группы"
 msgid "Other rooms"
 msgstr "Остальные аудитории"
 
-#: lib/neu_zeit_web/components/layouts.ex:313
+#: lib/neu_zeit_web/components/layouts.ex:314
 #, elixir-autogen, elixir-format
 msgid "Reconnecting to the server"
 msgstr "Восстанавливаем связь с сервером"
@@ -2528,7 +2533,7 @@ msgstr "Укажите даты семестра и неучебные даты.
 #: lib/neu_zeit_web/live/people_live/index.ex:22
 #: lib/neu_zeit_web/live/people_live/index.ex:213
 #: lib/neu_zeit_web/live/term_live/show.ex:412
-#: lib/neu_zeit_web/nav.ex:106
+#: lib/neu_zeit_web/nav.ex:111
 #, elixir-autogen, elixir-format
 msgid "Teachers and groups"
 msgstr "Преподаватели и группы"
@@ -2563,7 +2568,7 @@ msgstr "Закрыть"
 msgid "Views"
 msgstr "Представления"
 
-#: lib/neu_zeit_web/nav.ex:41
+#: lib/neu_zeit_web/nav.ex:46
 #, elixir-autogen, elixir-format
 msgid "Scheduling"
 msgstr "Расписание"
@@ -2622,7 +2627,7 @@ msgstr "Задайте учебную нагрузку и ограничения
 #: lib/neu_zeit_web/live/term_live/show.ex:416
 #: lib/neu_zeit_web/live/workload_live/index.ex:17
 #: lib/neu_zeit_web/live/workload_live/index.ex:288
-#: lib/neu_zeit_web/nav.ex:36
+#: lib/neu_zeit_web/nav.ex:41
 #, elixir-autogen, elixir-format
 msgid "Teaching load"
 msgstr "Учебная нагрузка"
@@ -2951,7 +2956,7 @@ msgstr "Даты семестра"
 #: lib/neu_zeit_web/live/term_live/settings.ex:10
 #: lib/neu_zeit_web/live/term_live/settings.ex:173
 #: lib/neu_zeit_web/live/term_live/show.ex:119
-#: lib/neu_zeit_web/nav.ex:33
+#: lib/neu_zeit_web/nav.ex:38
 #, elixir-autogen, elixir-format
 msgid "Term settings"
 msgstr "Настройки семестра"
@@ -3251,57 +3256,57 @@ msgstr "Любой профиль времени"
 msgid "Any time will be allowed again."
 msgstr "Снова будет разрешено любое время."
 
-#: lib/neu_zeit_web/nav.ex:87
+#: lib/neu_zeit_web/nav.ex:92
 #, elixir-autogen, elixir-format
 msgid "Back"
 msgstr "Назад"
 
-#: lib/neu_zeit_web/nav.ex:85
+#: lib/neu_zeit_web/nav.ex:90
 #, elixir-autogen, elixir-format
 msgid "Back to courses"
 msgstr "К предметам"
 
-#: lib/neu_zeit_web/nav.ex:86
+#: lib/neu_zeit_web/nav.ex:91
 #, elixir-autogen, elixir-format
 msgid "Back to institution settings"
 msgstr "К настройкам учреждения"
 
-#: lib/neu_zeit_web/nav.ex:80
+#: lib/neu_zeit_web/nav.ex:85
 #, elixir-autogen, elixir-format
 msgid "Back to sessions"
 msgstr "К занятиям"
 
-#: lib/neu_zeit_web/nav.ex:79
+#: lib/neu_zeit_web/nav.ex:84
 #, elixir-autogen, elixir-format
 msgid "Back to teaching load"
 msgstr "К учебной нагрузке"
 
-#: lib/neu_zeit_web/nav.ex:81
+#: lib/neu_zeit_web/nav.ex:86
 #, elixir-autogen, elixir-format
 msgid "Back to term settings"
 msgstr "К настройкам семестра"
 
-#: lib/neu_zeit_web/nav.ex:83
+#: lib/neu_zeit_web/nav.ex:88
 #, elixir-autogen, elixir-format
 msgid "Back to terms"
 msgstr "К семестрам"
 
-#: lib/neu_zeit_web/nav.ex:78
+#: lib/neu_zeit_web/nav.ex:83
 #, elixir-autogen, elixir-format
 msgid "Back to the calendar"
 msgstr "К календарю"
 
-#: lib/neu_zeit_web/nav.ex:84
+#: lib/neu_zeit_web/nav.ex:89
 #, elixir-autogen, elixir-format
 msgid "Back to the course"
 msgstr "К предмету"
 
-#: lib/neu_zeit_web/nav.ex:82
+#: lib/neu_zeit_web/nav.ex:87
 #, elixir-autogen, elixir-format
 msgid "Back to the overview"
 msgstr "К обзору"
 
-#: lib/neu_zeit_web/nav.ex:77
+#: lib/neu_zeit_web/nav.ex:82
 #, elixir-autogen, elixir-format
 msgid "Back to the plan"
 msgstr "К плану"
@@ -4055,94 +4060,95 @@ msgstr "Поменять местами"
 msgid "Measure"
 msgstr "Показатель"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:15
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:43
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:90
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:19
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:47
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:94
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:7
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:42
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:57
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:45
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:60
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "Вход"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:14
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:17
 #, elixir-autogen, elixir-format
 msgid "Sign in with a passkey"
 msgstr "Войти с ключом доступа"
 
-#: lib/neu_zeit_web/components/layouts.ex:157
+#: lib/neu_zeit_web/components/layouts.ex:158
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr "Выйти"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:93
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:121
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Reload the page and try again."
 msgstr "Не получилось. Обновите страницу и попробуйте снова."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:89
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:117
 #, elixir-autogen, elixir-format
 msgid "The passkey request was cancelled or timed out. Try again."
 msgstr "Запрос ключа доступа отменён или время ожидания истекло. Попробуйте снова."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:91
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:119
 #, elixir-autogen, elixir-format
 msgid "This browser cannot use passkeys. Open the page in a current browser."
 msgstr "Этот браузер не поддерживает ключи доступа. Откройте страницу в актуальном браузере."
 
-#: lib/neu_zeit_web/auth.ex:75
+#: lib/neu_zeit_web/auth.ex:79
 #, elixir-autogen, elixir-format
 msgid "You have signed out."
 msgstr "Вы вышли."
 
-#: lib/neu_zeit_web/live/account_live.ex:61
+#: lib/neu_zeit_web/live/account_live/show.ex:78
 #, elixir-autogen, elixir-format
 msgid "A passkey signs in without a letter. Add one on each device you use. A deleted passkey stops working at once; a sign-in link still works."
 msgstr "С ключом доступа вход проходит без письма. Добавьте ключ на каждом устройстве, с которого входите. Удалённый ключ сразу перестаёт работать, а вход по ссылке из письма остаётся."
 
-#: lib/neu_zeit_web/components/layouts.ex:148
-#: lib/neu_zeit_web/live/account_live.ex:12
-#: lib/neu_zeit_web/live/account_live.ex:52
+#: lib/neu_zeit_web/components/layouts.ex:149
+#: lib/neu_zeit_web/live/account_live/show.ex:15
+#: lib/neu_zeit_web/live/account_live/show.ex:68
 #, elixir-autogen, elixir-format
 msgid "Account"
 msgstr "Аккаунт"
 
-#: lib/neu_zeit_web/live/account_live.ex:113
+#: lib/neu_zeit_web/live/account_live/show.ex:132
 #, elixir-autogen, elixir-format
 msgid "Add a passkey"
 msgstr "Добавить ключ доступа"
 
-#: lib/neu_zeit_web/live/account_live.ex:69
+#: lib/neu_zeit_web/live/account_live/show.ex:86
 #, elixir-autogen, elixir-format
 msgid "Add a passkey to sign in without a letter."
 msgstr "Добавьте ключ доступа, чтобы входить без письма."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:59
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:62
 #, elixir-autogen, elixir-format
 msgid "Back to sign-in"
 msgstr "Ко входу"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:29
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:32
+#: lib/neu_zeit_web/live/administrator_live/index.ex:132
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "Электронная почта"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:30
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:34
 #, elixir-autogen, elixir-format
 msgid "If this address may sign in, a link is on its way. It works once, for %{minutes} minutes."
 msgstr "Если с этого адреса разрешён вход, письмо со ссылкой уже отправлено. Ссылка работает один раз в течение %{minutes} минут."
 
-#: lib/neu_zeit_web/live/account_live.ex:78
+#: lib/neu_zeit_web/live/account_live/show.ex:95
 #, elixir-autogen, elixir-format
 msgid "Last used"
 msgstr "Последнее использование"
 
-#: lib/neu_zeit_web/live/account_live.ex:99
+#: lib/neu_zeit_web/live/account_live/show.ex:117
 #, elixir-autogen, elixir-format
 msgid "Name of the new passkey"
 msgstr "Название нового ключа"
 
-#: lib/neu_zeit_web/live/account_live.ex:68
+#: lib/neu_zeit_web/live/account_live/show.ex:85
 #, elixir-autogen, elixir-format
 msgid "No passkeys yet"
 msgstr "Ключей доступа пока нет"
@@ -4152,27 +4158,28 @@ msgstr "Ключей доступа пока нет"
 msgid "Open this link to sign in to NeuZeit:\n\n%{url}\n\nThe link works once, for %{minutes} minutes. If you did not ask for it, ignore this letter.\n"
 msgstr "Откройте ссылку, чтобы войти в NeuZeit:\n\n%{url}\n\nСсылка работает один раз в течение %{minutes} минут. Если вы её не запрашивали, просто удалите письмо.\n"
 
-#: lib/neu_zeit_web/live/account_live.ex:40
+#: lib/neu_zeit_web/live/account_live/show.ex:56
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "Ключ доступа"
 
-#: lib/neu_zeit_web/live/account_live.ex:30
+#: lib/neu_zeit_web/live/account_live/show.ex:44
 #, elixir-autogen, elixir-format
 msgid "Passkey deleted. It no longer signs in."
 msgstr "Ключ доступа удалён. Войти с ним больше нельзя."
 
-#: lib/neu_zeit_web/live/account_live.ex:59
+#: lib/neu_zeit_web/live/account_live/show.ex:76
+#: lib/neu_zeit_web/live/administrator_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
 msgstr "Ключи доступа"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:33
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:36
 #, elixir-autogen, elixir-format
 msgid "Send a sign-in link"
 msgstr "Отправить ссылку для входа"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:43
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:46
 #, elixir-autogen, elixir-format
 msgid "Sign in as %{email}?"
 msgstr "Войти как %{email}?"
@@ -4182,43 +4189,130 @@ msgstr "Войти как %{email}?"
 msgid "Sign in to NeuZeit"
 msgstr "Вход в NeuZeit"
 
-#: lib/neu_zeit_web/live/account_live.ex:123
+#: lib/neu_zeit_web/live/account_live/show.ex:142
 #, elixir-autogen, elixir-format
 msgid "The passkey %{name} stops signing in. This cannot be undone."
 msgstr "С ключом %{name} больше не получится войти. Отменить это нельзя."
 
-#: lib/neu_zeit_web/controllers/passkey_controller.ex:38
+#: lib/neu_zeit_web/controllers/passkey_controller.ex:40
 #, elixir-autogen, elixir-format
 msgid "The passkey was not added. Try again."
 msgstr "Ключ доступа не добавлен. Попробуйте снова."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:94
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:122
 #, elixir-autogen, elixir-format
 msgid "This device already holds a passkey for this account."
 msgstr "На этом устройстве уже есть ключ доступа для этого аккаунта."
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:80
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:84
 #, elixir-autogen, elixir-format
 msgid "This passkey did not sign you in. Try again, or ask for a link by email."
 msgstr "Войти с этим ключом не удалось. Попробуйте снова или получите ссылку по почте."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:58
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:61
 #, elixir-autogen, elixir-format
 msgid "This sign-in link was already used or has expired. Ask for a new one."
 msgstr "Ссылка для входа уже использована или устарела. Запросите новую."
 
-#: lib/neu_zeit_web/live/account_live.ex:54
+#: lib/neu_zeit_web/live/account_live/show.ex:71
 #, elixir-autogen, elixir-format
 msgid "You are signed in as %{email}. Sign-in links go to this address."
 msgstr "Вы вошли как %{email}. Ссылки для входа приходят на этот адрес."
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:16
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:19
 #, elixir-autogen, elixir-format
 msgid "or by email"
 msgstr "или по почте"
 
-#: lib/neu_zeit_web/controllers/sign_in_html.ex:47
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:50
 #, elixir-autogen, elixir-format
 msgctxt "button"
 msgid "Sign in"
 msgstr "Войти"
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:71
+#, elixir-autogen, elixir-format
+msgid "%{email} can no longer sign in."
+msgstr "%{email} больше не может входить."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:31
+#, elixir-autogen, elixir-format
+msgid "%{email} may now sign in: a sign-in link comes on request from the sign-in page."
+msgstr "Теперь %{email} может входить: ссылку для входа можно запросить на странице входа."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:179
+#, elixir-autogen, elixir-format
+msgid "%{email} stops signing in at once; its passkeys and sign-ins are deleted. This cannot be undone."
+msgstr "Вход для %{email} сразу закроется, ключи доступа и входы этого аккаунта будут удалены. Отменить это нельзя."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:102
+#, elixir-autogen, elixir-format
+msgid "ADMIN_EMAIL on the server names this address."
+msgstr "Этот адрес задан в ADMIN_EMAIL на сервере."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:165
+#, elixir-autogen, elixir-format
+msgid "Address of a new administrator"
+msgstr "Адрес нового администратора"
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:16
+#: lib/neu_zeit_web/live/administrator_live/index.ex:119
+#: lib/neu_zeit_web/nav.ex:27
+#, elixir-autogen, elixir-format
+msgid "Administrators"
+msgstr "Администраторы"
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:122
+#, elixir-autogen, elixir-format
+msgid "Every administrator may change all data. An added address signs in with a link that its owner asks for on the sign-in page."
+msgstr "Каждый администратор может менять все данные. С добавленного адреса входят по ссылке, которую владелец адреса запрашивает на странице входа."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:177
+#, elixir-autogen, elixir-format
+msgid "Remove %{email}?"
+msgstr "Убрать %{email}?"
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:84
+#, elixir-autogen, elixir-format
+msgid "Sign in again"
+msgstr "Войти заново"
+
+#: lib/neu_zeit_web/controllers/passkey_controller.ex:51
+#, elixir-autogen, elixir-format
+msgid "Sign in again to add a passkey, then try once more."
+msgstr "Войдите заново, чтобы добавить ключ доступа, и попробуйте ещё раз."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:92
+#, elixir-autogen, elixir-format
+msgid "Sign in again to change administrators."
+msgstr "Войдите заново, чтобы менять администраторов."
+
+#: lib/neu_zeit_web/live/account_live/show.ex:41
+#, elixir-autogen, elixir-format
+msgid "Sign in again to change passkeys."
+msgstr "Войдите заново, чтобы менять ключи доступа."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:9
+#, elixir-autogen, elixir-format
+msgid "Sign in again to confirm a change to administrators or passkeys."
+msgstr "Войдите заново, чтобы подтвердить изменение администраторов или ключей доступа."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:75
+#, elixir-autogen, elixir-format
+msgid "This administrator stays."
+msgstr "Этот администратор остаётся."
+
+#: lib/neu_zeit_web/controllers/sign_in_html.ex:78
+#, elixir-autogen, elixir-format
+msgid "To change anything here, sign in again: the last sign-in was over %{minutes} minutes ago."
+msgstr "Чтобы что-то здесь изменить, войдите заново: с последнего входа прошло больше %{minutes} минут."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:99
+#, elixir-autogen, elixir-format
+msgid "You cannot remove your own account."
+msgstr "Свой аккаунт убрать нельзя."
+
+#: lib/neu_zeit_web/live/administrator_live/index.ex:135
+#, elixir-autogen, elixir-format
+msgid "you"
+msgstr "вы"

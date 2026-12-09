@@ -55,7 +55,8 @@ defmodule NeuZeitWeb.Router do
         NeuZeitWeb.Locale,
         NeuZeitWeb.NavigationContext
       ] do
-      live "/account", AccountLive, :show
+      live "/account", AccountLive.Show, :show
+      live "/administrators", AdministratorLive.Index, :index
       live "/terms", TermLive.Index, :index
       live "/settings", SettingsLive.Index, :index
       live "/teaching-types", TeachingTypeLive.Index, :index

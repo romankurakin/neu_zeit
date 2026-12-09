@@ -1,5 +1,8 @@
-defmodule NeuZeitWeb.AccountLive do
-  @moduledoc "The administrator's address and passkeys."
+defmodule NeuZeitWeb.AccountLive.Show do
+  @moduledoc """
+  The administrator's address and passkeys. Changing passkeys needs a recent
+  sign-in.
+  """
   use NeuZeitWeb, :live_view
 
   alias NeuZeit.Accounts
@@ -10,6 +13,7 @@ defmodule NeuZeitWeb.AccountLive do
     {:ok,
      socket
      |> assign(:page_title, gettext("Account"))
+     |> assign(:recent, Accounts.recent_sign_in?(socket.assigns.current_user))
      |> assign(:deleting, nil)
      |> load()}
   end
@@ -25,10 +29,22 @@ defmodule NeuZeitWeb.AccountLive do
     do: {:noreply, socket}
 
   def handle_event("delete_confirm", _params, socket) do
+    user = socket.assigns.current_user
+
+    # The page disables deletion without a recent sign-in. This catches a page
+    # left open past the limit.
     socket =
-      case Accounts.delete_passkey(socket.assigns.current_user, socket.assigns.deleting.id) do
-        :ok -> put_flash(socket, :info, gettext("Passkey deleted. It no longer signs in."))
-        {:error, :not_found} -> socket
+      cond do
+        not Accounts.recent_sign_in?(user) ->
+          socket
+          |> assign(:recent, false)
+          |> put_flash(:error, gettext("Sign in again to change passkeys."))
+
+        Accounts.delete_passkey(user, socket.assigns.deleting.id) == :ok ->
+          put_flash(socket, :info, gettext("Passkey deleted. It no longer signs in."))
+
+        true ->
+          socket
       end
 
     {:noreply, socket |> assign(:deleting, nil) |> load()}
@@ -50,6 +66,7 @@ defmodule NeuZeitWeb.AccountLive do
       current_term={@navigation_term}
     >
       <.page_header title={gettext("Account")} />
+      <SignInHTML.recent_sign_in_notice :if={!@recent} return_to={~p"/account"} />
       <p class="mb-4">
         {gettext("You are signed in as %{email}. Sign-in links go to this address.",
           email: @current_user.email
@@ -83,6 +100,7 @@ defmodule NeuZeitWeb.AccountLive do
               class="btn btn-ghost text-error"
               phx-click="delete_prompt"
               phx-value-id={passkey.id}
+              disabled={!@recent}
             >
               {gettext("Delete")}
             </button>
@@ -109,6 +127,7 @@ defmodule NeuZeitWeb.AccountLive do
               response_url={~p"/account/passkeys"}
               label_input="passkey-label"
               class="btn btn-primary"
+              disabled={!@recent}
             >
               {gettext("Add a passkey")}
             </SignInHTML.passkey_button>

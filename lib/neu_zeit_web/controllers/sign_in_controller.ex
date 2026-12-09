@@ -8,8 +8,12 @@ defmodule NeuZeitWeb.SignInController do
   # the first answer, so each challenge is checked once.
   @challenge "passkey_authentication"
 
-  def new(conn, _params) do
-    if conn.assigns.current_user do
+  # A signed-in administrator comes back here with `return_to` to confirm a
+  # change by signing in again; otherwise the page sends them on.
+  def new(conn, params) do
+    conn = Auth.put_return_to(conn, params["return_to"])
+
+    if conn.assigns.current_user && is_nil(params["return_to"]) do
       redirect(conn, to: ~p"/terms")
     else
       render(conn, :new, page_title: gettext("Sign in"))
@@ -32,8 +36,15 @@ defmodule NeuZeitWeb.SignInController do
         minutes: Accounts.login_validity_minutes()
       )
     )
-    |> redirect(to: ~p"/sign-in")
+    |> redirect(to: sign_in_page(conn))
   end
+
+  # Signing in again keeps its way back, or the sign-in page would send a
+  # signed-in administrator on before the letter is read.
+  defp sign_in_page(%{assigns: %{current_user: nil}}), do: ~p"/sign-in"
+
+  defp sign_in_page(conn),
+    do: ~p"/sign-in?#{[return_to: get_session(conn, :user_return_to) || ~p"/terms"]}"
 
   # Opening the link only shows a button. Mail scanners that open links
   # would otherwise use up the single-use token.

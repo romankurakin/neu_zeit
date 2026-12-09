@@ -51,6 +51,10 @@ defmodule NeuZeitWeb.Auth do
   """
   def log_in(conn, user) do
     return_to = get_session(conn, :user_return_to) || ~p"/terms"
+
+    # Signing in again, to confirm a change, replaces the session.
+    if old_token = get_session(conn, :user_token), do: Accounts.delete_session_token(old_token)
+
     token = Accounts.create_session_token(user)
 
     conn =
@@ -76,6 +80,27 @@ defmodule NeuZeitWeb.Auth do
     |> redirect(to: ~p"/sign-in")
   end
 
+  @doc """
+  Remembers a page to open after the next sign-in. Only paths on this site
+  are kept.
+  """
+  def put_return_to(conn, "/" <> _rest = path) do
+    if String.starts_with?(path, "//") or String.contains?(path, "\\"),
+      do: conn,
+      else: put_session(conn, :user_return_to, path)
+  end
+
+  def put_return_to(conn, _path), do: conn
+
+  @doc "Disconnects the open pages of sessions, given the stored token hashes."
+  def disconnect_sessions(token_hashes) do
+    for hash <- token_hashes do
+      NeuZeitWeb.Endpoint.broadcast(socket_id_for_hash(hash), "disconnect", %{})
+    end
+
+    :ok
+  end
+
   defp session_user(%{"user_token" => token}), do: Accounts.get_user_by_session_token(token)
   defp session_user(_session), do: nil
 
@@ -95,7 +120,9 @@ defmodule NeuZeitWeb.Auth do
 
   defp store_return_to(conn), do: conn
 
-  # The topic names the session by a hash, so it does not repeat the secret.
-  defp socket_id(token),
-    do: "users_sessions:" <> Base.url_encode64(:crypto.hash(:sha256, token), padding: false)
+  # The topic names the session by the hash the database stores, so it does
+  # not repeat the secret and removing an account can reach its sessions.
+  defp socket_id(token), do: socket_id_for_hash(:crypto.hash(:sha256, token))
+
+  defp socket_id_for_hash(hash), do: "users_sessions:" <> Base.url_encode64(hash, padding: false)
 end

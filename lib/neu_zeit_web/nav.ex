@@ -22,7 +22,12 @@ defmodule NeuZeitWeb.Nav do
           },
           rooms,
           people,
-          courses
+          courses,
+          %{
+            label: gettext("Administrators"),
+            path: ~p"/administrators",
+            icon: "hero-shield-check"
+          }
         ]
       },
       %{
