@@ -572,6 +572,14 @@ class HostTests(unittest.TestCase):
             (self.root / "application.env").read_text(), "stable credentials"
         )
 
+    def test_release_checks_avoid_pages_that_need_sign_in(self):
+        self.assertIn("rewrite * /health", host.caddyfile("h", "blue", NEW))
+        compose = (
+            Path(__file__).parent / "oracle/compose.application.yaml"
+        ).read_text()
+        self.assertIn("http://localhost:4000/health", compose)
+        self.assertNotIn("/terms", compose)
+
     def test_migration_health_and_https_failure_keep_current_release(self):
         for failure in ("migration", "health", "https"):
             calls, activated = self.deployment(fail_at=failure)

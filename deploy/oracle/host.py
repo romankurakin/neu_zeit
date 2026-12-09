@@ -128,7 +128,7 @@ def caddyfile(hostname, slot, revision):
     port = 4001 if slot == "blue" else 4002
     return f"""{hostname} {{
   handle /__deployment {{
-    rewrite * /terms
+    rewrite * /health
     reverse_proxy 127.0.0.1:{port} {{
       header_down X-Deployment {revision}
     }}
