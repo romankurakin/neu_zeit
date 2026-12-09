@@ -104,6 +104,16 @@ jobs:
           SECRET_KEY_BASE="$(openssl rand -base64 48)" \
             docker compose -f compose.prod.yaml run --rm migrate
 
+      - name: Print a sign-in link with the release
+        env:
+          POSTGRES_PASSWORD: postgres
+          PHX_HOST: localhost
+          ADMIN_EMAIL: admin@example.com
+        run: |
+          SECRET_KEY_BASE="$(openssl rand -base64 48)" \
+            docker compose -f compose.prod.yaml run --rm migrate /app/bin/sign-in-link |
+            grep --fixed-strings "https://localhost/sign-in/link/"
+
       - name: Container logs
         if: failure()
         run: docker compose -f compose.prod.yaml logs --no-color
