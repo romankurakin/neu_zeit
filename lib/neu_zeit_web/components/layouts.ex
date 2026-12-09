@@ -137,12 +137,13 @@ defmodule NeuZeitWeb.Layouts do
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 px-4 py-3">
             <.locale_switcher current_path={@page_path || @current_path} />
             <.theme_toggle />
-            <div class="flex w-full gap-1">
+            <%!-- Stacked, the two links keep their labels on one line in the narrow sidebar. --%>
+            <div class="flex w-full flex-col">
               <.link
                 id="account-link"
                 navigate={~p"/account"}
                 aria-current={NeuZeitWeb.Nav.active?(~p"/account", @current_path) && "page"}
-                class="btn btn-ghost flex-1 justify-start"
+                class="btn btn-ghost btn-sm w-full justify-start"
               >
                 <.icon name="hero-user-circle" class="size-4" />
                 {gettext("Account")}
@@ -151,7 +152,7 @@ defmodule NeuZeitWeb.Layouts do
                 id="sign-out"
                 href={~p"/sign-out"}
                 method="delete"
-                class="btn btn-ghost flex-1 justify-start"
+                class="btn btn-ghost btn-sm w-full justify-start"
               >
                 <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
                 {gettext("Sign out")}

@@ -11,6 +11,8 @@ defmodule NeuZeitWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
+  require Ecto.Query
+
   using do
     quote do
       @endpoint NeuZeitWeb.Endpoint
@@ -70,6 +72,15 @@ defmodule NeuZeitWeb.ConnCase do
       Phoenix.ConnTest.dispatch(conn, NeuZeitWeb.Endpoint, :post, "/account/passkeys", response)
 
     {conn, authenticator}
+  end
+
+  @doc "Moves every sign-in back by `minutes`, past the limit for changes."
+  def age_sign_in(minutes \\ NeuZeit.Accounts.recent_sign_in_minutes() + 1) do
+    at = DateTime.utc_now(:second) |> DateTime.shift(minute: -minutes)
+
+    NeuZeit.Accounts.UserToken
+    |> Ecto.Query.where(context: "session")
+    |> NeuZeit.Repo.update_all(set: [inserted_at: at])
   end
 
   @doc "A connection that sends the API token, as an API client does."

@@ -1,6 +1,6 @@
 defmodule NeuZeit.Accounts.User do
   @moduledoc """
-  The administrator account. `ADMIN_EMAIL` names it; there are no roles.
+  An administrator. Every account may change all data; there are no roles.
   """
   use NeuZeit.Schema
 
@@ -8,6 +8,8 @@ defmodule NeuZeit.Accounts.User do
 
   schema "users" do
     field :email, :string
+    # When the current session signed in, read from its token.
+    field :authenticated_at, :utc_datetime, virtual: true
 
     has_many :passkeys, NeuZeit.Accounts.Passkey
 

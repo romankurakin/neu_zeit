@@ -1,12 +1,16 @@
 defmodule NeuZeit.Accounts do
   @moduledoc """
-  The administrator account, its sign-in links, sessions and passkeys.
+  Administrator accounts, their sign-in links, sessions and passkeys.
 
-  `ADMIN_EMAIL` names the only administrator. Nobody signs up: the account is
-  created the first time a sign-in link goes to that address. A passkey signs
-  in without a letter; the account may have any number of them. An account
-  whose address no longer matches `ADMIN_EMAIL` cannot sign in or stay signed
-  in.
+  Every account is an administrator; there are no roles. `ADMIN_EMAIL` names
+  the first one: its account is created the first time a sign-in link goes
+  to that address, and it cannot be removed in the interface, so somebody can
+  always sign in. Administrators add and remove the other addresses. Nobody
+  signs up.
+
+  A passkey signs in without a letter; an account may have any number of
+  them. Changing administrators or passkeys needs a sign-in from the last 10
+  minutes, so a stolen session cannot add its own way in.
 
   The database keeps passkey public keys and SHA-256 hashes of tokens, never
   a secret that signs anyone in.
@@ -18,13 +22,17 @@ defmodule NeuZeit.Accounts do
 
   @login_validity_minutes 15
   @session_validity_days 14
-  # One letter a minute is enough, and a stranger cannot flood the inbox.
+  @recent_sign_in_minutes 10
+  # One letter a minute is enough, and a stranger cannot flood an inbox.
   @login_resend_seconds 60
 
   def login_validity_minutes, do: @login_validity_minutes
   def session_validity_days, do: @session_validity_days
+  def recent_sign_in_minutes, do: @recent_sign_in_minutes
 
-  @doc "The administrator's address from `ADMIN_EMAIL`, or nil."
+  ## Administrators
+
+  @doc "The first administrator's address from `ADMIN_EMAIL`, or nil."
   def admin_email do
     case Application.get_env(:neu_zeit, :admin_email) do
       email when is_binary(email) and email != "" -> User.normalize_email(email)
@@ -32,8 +40,8 @@ defmodule NeuZeit.Accounts do
     end
   end
 
-  @doc "Returns the administrator account, creating it on first use. Nil without `ADMIN_EMAIL`."
-  def get_or_create_admin do
+  @doc "Returns the `ADMIN_EMAIL` account, creating it on first use. Nil without `ADMIN_EMAIL`."
+  def configured_admin do
     with email when is_binary(email) <- admin_email() do
       {:ok, _user} =
         %User{}
@@ -44,17 +52,70 @@ defmodule NeuZeit.Accounts do
     end
   end
 
+  @doc "Whether this is the `ADMIN_EMAIL` account, which the interface cannot remove."
+  def configured_admin?(%User{email: email}), do: email == admin_email()
+
+  @doc "Administrators by address, each with the number of its passkeys."
+  def list_admins do
+    Repo.all(
+      from u in User,
+        left_join: p in assoc(u, :passkeys),
+        group_by: u.id,
+        order_by: u.email,
+        select: {u, count(p.id)}
+    )
+  end
+
+  def change_admin(attrs \\ %{}), do: User.changeset(%User{}, attrs)
+
+  @doc "Lets another address sign in. Its owner then asks for a link on the sign-in page."
+  def add_admin(attrs), do: %User{} |> User.changeset(attrs) |> Repo.insert()
+
+  @doc """
+  Removes an administrator with its passkeys and sessions. An administrator
+  cannot remove their own account or the `ADMIN_EMAIL` one.
+
+  Returns the hashes of the removed sessions, so their open pages can be
+  disconnected.
+  """
+  def remove_admin(%User{id: id}, %User{id: id}), do: {:error, :own_account}
+
+  def remove_admin(%User{}, %User{} = user) do
+    if configured_admin?(user) do
+      {:error, :configured_admin}
+    else
+      Repo.transact(fn ->
+        hashes = Repo.all(from t in user_tokens(user, "session"), select: t.token_hash)
+        with {:ok, _user} <- Repo.delete(user), do: {:ok, hashes}
+      end)
+    end
+  end
+
+  @doc """
+  Whether the account signed in within the last 10 minutes, by link or
+  passkey. Changing administrators and passkeys requires it.
+  """
+  def recent_sign_in?(%User{authenticated_at: %DateTime{} = at}),
+    do: DateTime.diff(DateTime.utc_now(), at, :minute) < @recent_sign_in_minutes
+
+  def recent_sign_in?(%User{}), do: false
+
   ## Sign-in links
 
   @doc """
-  Sends a sign-in link when `email` is the administrator's and no link went
-  out in the last minute. Answers `:ok` in every case, so the reply does not
-  tell whether an address may sign in.
+  Sends a sign-in link to an administrator's address, at most once a minute.
+  Answers `:ok` in every case, so the reply does not tell whether an address
+  may sign in.
   """
   def deliver_login_link(email, url_fun) when is_binary(email) and is_function(url_fun, 1) do
-    with true <- User.normalize_email(email) == admin_email(),
-         %User{} = user <- get_or_create_admin(),
-         false <- recent_login_link?(user) do
+    email = User.normalize_email(email)
+
+    user =
+      if email == admin_email(),
+        do: configured_admin(),
+        else: Repo.get_by(User, email: email)
+
+    with %User{} <- user, false <- recent_login_link?(user) do
       UserNotifier.deliver_login_link(user, url_fun.(create_login_token(user)))
     end
 
@@ -107,6 +168,7 @@ defmodule NeuZeit.Accounts do
     raw
   end
 
+  @doc "Returns the session's administrator, with the sign-in time in `:authenticated_at`."
   def get_user_by_session_token(raw), do: user_by_token(raw, "session")
 
   def delete_session_token(raw) when is_binary(raw) do
@@ -148,14 +210,9 @@ defmodule NeuZeit.Accounts do
     end
   end
 
-  @doc "Finds a passkey of the administrator by WebAuthn credential ID."
+  @doc "Finds a passkey and its administrator by WebAuthn credential ID."
   def get_passkey_by_credential_id(credential_id) when is_binary(credential_id) do
-    Repo.one(
-      from p in Passkey,
-        join: u in assoc(p, :user),
-        where: p.credential_id == ^credential_id and u.email == ^(admin_email() || ""),
-        preload: [user: u]
-    )
+    Repo.one(from p in Passkey, where: p.credential_id == ^credential_id, preload: :user)
   end
 
   @doc """
@@ -181,10 +238,8 @@ defmodule NeuZeit.Accounts do
     query =
       from t in UserToken,
         join: u in assoc(t, :user),
-        where:
-          t.token_hash == ^UserToken.hash(raw) and t.context == ^context and
-            u.email == ^(admin_email() || ""),
-        select: u
+        where: t.token_hash == ^UserToken.hash(raw) and t.context == ^context,
+        select: %{u | authenticated_at: t.inserted_at}
 
     query =
       case context do

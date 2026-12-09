@@ -2,7 +2,7 @@ defmodule NeuZeit.AccountsTest do
   use NeuZeit.DataCase, async: true
 
   import ExUnit.CaptureIO
-  import NeuZeit.Fixtures, only: [admin_fixture: 0, user_fixture: 0]
+  import NeuZeit.Fixtures, only: [admin_fixture: 0, user_fixture: 0, user_fixture: 1]
 
   alias NeuZeit.Accounts
   alias NeuZeit.Accounts.{User, UserToken}
@@ -20,7 +20,7 @@ defmodule NeuZeit.AccountsTest do
   end
 
   describe "sign-in links" do
-    test "go only to ADMIN_EMAIL, without case and spaces" do
+    test "go to ADMIN_EMAIL, without case and spaces, and to no unknown address" do
       assert Accounts.deliver_login_link("someone@example.com", &link_url/1) == :ok
       refute_received {:email, _email}
       refute Repo.exists?(User)
@@ -33,6 +33,14 @@ defmodule NeuZeit.AccountsTest do
       # The account appears with the first link; only the token's hash is stored.
       assert %User{email: "admin@example.com"} = Accounts.get_user_by_login_token(token)
       assert Repo.get_by(UserToken, token_hash: :crypto.hash(:sha256, token))
+    end
+
+    test "go to an added administrator" do
+      added = user_fixture()
+      Accounts.deliver_login_link(String.upcase(added.email), &link_url/1)
+
+      assert_received {:email, email}
+      assert email.to == [{"", added.email}]
     end
 
     test "go out at most once a minute" do
@@ -86,11 +94,58 @@ defmodule NeuZeit.AccountsTest do
       assert Accounts.get_user_by_session_token(token) == nil
     end
 
-    test "end when ADMIN_EMAIL names another address" do
-      former = user_fixture()
-      token = Accounts.create_session_token(former)
+    test "know when they signed in" do
+      token = Accounts.create_session_token(admin_fixture())
+      assert Accounts.recent_sign_in?(Accounts.get_user_by_session_token(token))
 
+      age("session", 11, :minute)
+      user = Accounts.get_user_by_session_token(token)
+      assert user
+      refute Accounts.recent_sign_in?(user)
+    end
+  end
+
+  describe "administrators" do
+    test "are listed by address with their passkey counts" do
+      admin = admin_fixture()
+      added = user_fixture(%{email: "b@example.com"})
+      {:ok, _passkey} = Accounts.add_passkey(added, @credential)
+
+      assert [{%User{id: first}, 0}, {%User{id: second}, 1}] = Accounts.list_admins()
+      assert {first, second} == {admin.id, added.id}
+    end
+
+    test "are added once per address" do
+      assert {:ok, %User{email: "new@example.com"}} =
+               Accounts.add_admin(%{"email" => " New@Example.com "})
+
+      assert {:error, changeset} = Accounts.add_admin(%{"email" => "new@example.com"})
+      assert "has already been taken" in errors_on(changeset).email
+
+      assert {:error, changeset} = Accounts.add_admin(%{"email" => "not an address"})
+      assert "has invalid format" in errors_on(changeset).email
+    end
+
+    test "lose their passkeys and sessions when removed" do
+      admin = admin_fixture()
+      added = user_fixture()
+      {:ok, _passkey} = Accounts.add_passkey(added, @credential)
+      token = Accounts.create_session_token(added)
+
+      assert {:ok, [hash]} = Accounts.remove_admin(admin, added)
+      assert hash == :crypto.hash(:sha256, token)
       assert Accounts.get_user_by_session_token(token) == nil
+      assert Accounts.get_passkey_by_credential_id("credential-1") == nil
+    end
+
+    test "keep their own account and the ADMIN_EMAIL one" do
+      admin = admin_fixture()
+      added = user_fixture()
+
+      assert Accounts.remove_admin(admin, admin) == {:error, :own_account}
+      assert Accounts.remove_admin(added, admin) == {:error, :configured_admin}
+      assert Accounts.configured_admin?(admin)
+      refute Accounts.configured_admin?(added)
     end
   end
 
@@ -116,11 +171,6 @@ defmodule NeuZeit.AccountsTest do
       assert {:ok, _passkey} = Accounts.add_passkey(admin, @credential)
       assert {:error, changeset} = Accounts.add_passkey(admin, @credential)
       assert "has already been taken" in errors_on(changeset).credential_id
-    end
-
-    test "of an address that is no longer ADMIN_EMAIL are not found" do
-      {:ok, _passkey} = Accounts.add_passkey(user_fixture(), @credential)
-      assert Accounts.get_passkey_by_credential_id("credential-1") == nil
     end
 
     test "refuse a signature counter that did not grow" do

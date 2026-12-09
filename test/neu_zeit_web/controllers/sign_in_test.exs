@@ -1,9 +1,9 @@
 defmodule NeuZeitWeb.SignInTest do
   use NeuZeitWeb.ConnCase, async: true
 
-  import NeuZeit.Fixtures, only: [admin_fixture: 0]
+  import NeuZeit.Fixtures, only: [admin_fixture: 0, user_fixture: 0]
 
-  alias NeuZeit.{Accounts, Repo}
+  alias NeuZeit.Accounts
   alias NeuZeitWeb.VirtualAuthenticator
 
   @moduletag :signed_out
@@ -20,8 +20,8 @@ defmodule NeuZeitWeb.SignInTest do
     post(conn, ~p"/sign-in/passkey", VirtualAuthenticator.sign_in(authenticator, options, opts))
   end
 
-  defp registered_passkey do
-    {conn, authenticator} = build_conn() |> sign_in() |> add_passkey()
+  defp registered_passkey(user \\ admin_fixture()) do
+    {conn, authenticator} = build_conn() |> sign_in(user) |> add_passkey()
     assert json_response(conn, 200) == %{"redirect" => "/account"}
     authenticator
   end
@@ -139,16 +139,53 @@ defmodule NeuZeitWeb.SignInTest do
       assert conn |> sign_in_with(authenticator, sign_count: 3) |> json_response(422)
     end
 
-    test "stops signing in when ADMIN_EMAIL names another address", %{conn: conn} do
-      authenticator = registered_passkey()
-      admin_fixture() |> Ecto.Changeset.change(email: "former@example.com") |> Repo.update!()
+    test "of an added administrator works until the account is removed", %{conn: conn} do
+      added = user_fixture()
+      authenticator = registered_passkey(added)
+      assert build_conn() |> sign_in_with(authenticator) |> json_response(200)
 
+      {:ok, _hashes} = Accounts.remove_admin(admin_fixture(), added)
       assert conn |> sign_in_with(authenticator) |> json_response(422)
     end
   end
 
   test "a signed-in administrator skips the sign-in page", %{conn: conn} do
     assert conn |> sign_in() |> get(~p"/sign-in") |> redirected_to() == ~p"/terms"
+  end
+
+  test "signing in again confirms a change and returns to its page", %{conn: conn} do
+    admin = admin_fixture()
+    conn = sign_in(conn, admin)
+    old_token = get_session(conn, :user_token)
+
+    html = conn |> get(~p"/sign-in?#{[return_to: "/administrators"]}") |> html_response(200)
+    assert html =~ "Sign in again to confirm a change"
+    assert html =~ ~s(value="admin@example.com")
+
+    conn = get(conn, ~p"/sign-in?#{[return_to: "/administrators"]}")
+    conn = post(conn, ~p"/sign-in/link/#{Accounts.create_login_token(admin)}")
+
+    assert redirected_to(conn) == "/administrators"
+    assert Accounts.get_user_by_session_token(old_token) == nil
+
+    assert Accounts.recent_sign_in?(
+             Accounts.get_user_by_session_token(get_session(conn, :user_token))
+           )
+  end
+
+  test "asking for a link while signing in again stays on the sign-in page", %{conn: conn} do
+    conn = conn |> sign_in() |> get(~p"/sign-in?#{[return_to: "/administrators"]}")
+    conn = post(conn, ~p"/sign-in/link", %{"email" => "admin@example.com"})
+
+    assert redirected_to(conn) == "/sign-in?return_to=%2Fadministrators"
+    assert_received {:email, _email}
+  end
+
+  test "a return path off the site is ignored", %{conn: conn} do
+    conn = get(conn, ~p"/sign-in?#{[return_to: "//elsewhere.example/"]}")
+
+    assert html_response(conn, 200)
+    refute get_session(conn, :user_return_to)
   end
 
   test "signing out ends this sign-in and keeps the language", %{conn: conn} do
