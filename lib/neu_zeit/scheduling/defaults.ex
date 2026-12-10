@@ -37,6 +37,8 @@ defmodule NeuZeit.Scheduling.Defaults do
         time_limit: 180,
         gap: 0.01,
         workers: 8,
+        seed: 0,
+        deterministic: false,
         require_complete_solution: true
       }
     }

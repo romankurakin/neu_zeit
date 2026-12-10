@@ -71,7 +71,9 @@ defmodule NeuZeit.Solver.SpecBuilder do
       solver: %{
         time_limit: config.solver.time_limit,
         gap: config.solver.gap,
-        workers: config.solver.workers
+        workers: config.solver.workers,
+        seed: Map.get(config.solver, :seed, 0),
+        deterministic: Map.get(config.solver, :deterministic, false)
       }
     }
   end

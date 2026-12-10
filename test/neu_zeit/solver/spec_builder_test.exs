@@ -41,7 +41,15 @@ defmodule NeuZeit.Solver.SpecBuilderTest do
 
     assert spec.grid == %{days_count: 6, slots_per_day: 6}
     assert spec.excluded_cells == [%{week: 2, day: 2}]
-    assert spec.solver == %{time_limit: 180, gap: 0.01, workers: 8}
+
+    assert spec.solver == %{
+             time_limit: 180,
+             gap: 0.01,
+             workers: 8,
+             seed: 0,
+             deterministic: false
+           }
+
     assert spec.requirements == %{all_sessions_placed: true}
 
     assert spec.soft.weights == %{

@@ -664,6 +664,84 @@ class SearchTests(unittest.TestCase):
             [x.weekly[("c", 0, "r", 1)], x.weekly[("c", 0, "r", 2)]],
         )
 
+    def test_configured_solver_applies_seed_and_deterministic_parameters(self):
+        default_solver = solve.configured_solver({"gap": 0.01, "workers": 8}, 10.0)
+        self.assertEqual(default_solver.parameters.random_seed, 0)
+        self.assertEqual(default_solver.parameters.num_search_workers, 8)
+        self.assertAlmostEqual(default_solver.parameters.max_time_in_seconds, 10.0)
+
+        det_solver = solve.configured_solver(
+            {"gap": 0.01, "workers": 8, "seed": 17, "deterministic": True}, 5.0
+        )
+        self.assertEqual(det_solver.parameters.random_seed, 17)
+        self.assertEqual(det_solver.parameters.num_workers, 1)
+        self.assertAlmostEqual(det_solver.parameters.max_deterministic_time, 5.0)
+        self.assertEqual(det_solver.parameters.max_time_in_seconds, float("inf"))
+
+    def test_deterministic_mode_returns_identical_placements_and_objective(self):
+        ids = ["a", "b", "c", "d", "e", "f"]
+        spec = {
+            "grid": {"days_count": 4, "slots_per_day": 4},
+            "rooms": [
+                {"id": "r1", "building_id": "main"},
+                {"id": "r2", "building_id": "annex"},
+            ],
+            "sessions": [
+                {"id": sid, "allowed_rooms": ["r1", "r2"], "weeks": [1, 2]}
+                for sid in ids
+            ],
+            "fixed": {},
+            "current": {},
+            "hard": {
+                "room_groups": [
+                    {"room_id": "r1", "session_ids": ids},
+                    {"room_id": "r2", "session_ids": ids},
+                ],
+                "exclusive_groups": [
+                    {"session_ids": ["a", "b", "c"]},
+                    {"session_ids": ["d", "e", "f"]},
+                ],
+            },
+            "soft": {
+                "weights": {
+                    "building": 10,
+                    "gaps": 5,
+                    "active_days": 2,
+                    "sequence": 8,
+                    "perturbation": 0,
+                },
+                "building_groups": [
+                    {"week": 1, "session_ids": ["a", "b", "c"]},
+                    {"week": 1, "session_ids": ["d", "e", "f"]},
+                ],
+                "gap_groups": [
+                    {"week": 1, "session_ids": ["a", "b", "c"]},
+                    {"week": 1, "session_ids": ["d", "e", "f"]},
+                ],
+                "active_day_groups": [
+                    {"week": 1, "session_ids": ["a", "b", "c"]},
+                    {"week": 1, "session_ids": ["d", "e", "f"]},
+                ],
+                "sequence_pairs": [{"left": "a", "right": "b"}],
+            },
+            "requirements": {"all_sessions_placed": True},
+            "solver": {
+                "time_limit": 2,
+                "gap": 0,
+                "workers": 8,
+                "seed": 42,
+                "deterministic": True,
+            },
+        }
+
+        first = solve.cp_sat_solve(spec, time.monotonic())
+        second = solve.cp_sat_solve(spec, time.monotonic())
+
+        self.assertTrue(first["ok"])
+        self.assertEqual(first["status"], second["status"])
+        self.assertEqual(first["objective"], second["objective"])
+        self.assertEqual(first["assignment"], second["assignment"])
+
 
 class EnumerationTests(unittest.TestCase):
     def test_small_models_match_exhaustive_search(self):

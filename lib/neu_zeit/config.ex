@@ -56,6 +56,12 @@ defmodule NeuZeit.Config do
       config.solver[:workers] <= 0 ->
         raise ArgumentError, "solver.workers must be positive"
 
+      not is_integer(Map.get(config.solver, :seed, 0)) ->
+        raise ArgumentError, "solver.seed must be an integer"
+
+      not is_boolean(Map.get(config.solver, :deterministic, false)) ->
+        raise ArgumentError, "solver.deterministic must be boolean"
+
       not is_boolean(config.solver[:require_complete_solution]) ->
         raise ArgumentError, "solver.require_complete_solution must be boolean"
 

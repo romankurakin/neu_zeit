@@ -318,9 +318,12 @@ def cp_sat_solve(spec: dict, started: float) -> dict:
         warm_assignment = greedy_assignment(spec, x, fixed, current)
         add_assignment_hints(model, x, warm_assignment, current)
 
+    deterministic = bool(solver_config.get("deterministic", False))
     now = time.monotonic()
     build_seconds = now - started
-    remaining_time = deadline - now
+    total_budget = float(solver_config["time_limit"])
+    spent_deterministic = 0.0
+    remaining_time = total_budget if deterministic else deadline - now
     if remaining_time <= 0:
         return error_result("UNKNOWN", "time budget exhausted before search", started)
 
@@ -334,13 +337,21 @@ def cp_sat_solve(spec: dict, started: float) -> dict:
         # Partial greedy assignments may need more than the default ten conflicts.
         solver.parameters.hint_conflict_limit = 1000
     status = solver.solve(model)
+    if deterministic:
+        spent_deterministic += solver.deterministic_time
 
     # Retry a first phase without a solution using the remaining shared budget.
     if use_two_phases and status == cp_model.UNKNOWN:
-        remaining_time = deadline - time.monotonic()
+        remaining_time = (
+            total_budget - spent_deterministic
+            if deterministic
+            else deadline - time.monotonic()
+        )
         if remaining_time > 0.01:
             solver = configured_solver(solver_config, remaining_time)
             status = solver.solve(model)
+            if deterministic:
+                spent_deterministic += solver.deterministic_time
 
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         result = {
@@ -373,7 +384,11 @@ def cp_sat_solve(spec: dict, started: float) -> dict:
 
         # First-stage optimality says nothing about the full objective.
         status = cp_model.FEASIBLE
-        remaining_time = deadline - time.monotonic()
+        remaining_time = (
+            total_budget - spent_deterministic
+            if deterministic
+            else deadline - time.monotonic()
+        )
         if remaining_time > 0.01:
             compact_solver = configured_solver(solver_config, remaining_time)
             compact_status = compact_solver.solve(model)
@@ -1363,9 +1378,15 @@ def flat_cells(cells, slots_per_day):
 def configured_solver(solver_config, time_limit):
     """Create a CP-SAT solver with a phase-specific share of the time budget."""
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = max(float(time_limit), 0.01)
+    budget = max(float(time_limit), 0.01)
+    solver.parameters.random_seed = int(solver_config.get("seed", 0))
     solver.parameters.relative_gap_limit = float(solver_config["gap"])
-    solver.parameters.num_search_workers = int(solver_config["workers"])
+    if bool(solver_config.get("deterministic", False)):
+        solver.parameters.num_workers = 1
+        solver.parameters.max_deterministic_time = budget
+    else:
+        solver.parameters.max_time_in_seconds = budget
+        solver.parameters.num_search_workers = int(solver_config["workers"])
     return solver
 
 
