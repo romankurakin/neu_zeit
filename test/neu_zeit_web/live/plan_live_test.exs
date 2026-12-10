@@ -639,6 +639,30 @@ defmodule NeuZeitWeb.PlanLiveTest do
       assert render(live) =~ "All sessions have been scheduled."
     end
 
+    test "schedules elapsed-time ticks only while a calculation is running",
+         %{conn: conn} = ctx do
+      {:ok, live, _html} = live(conn, ~p"/terms/#{ctx.term}/plans/#{ctx.plan}?tab=board")
+
+      # Idle viewers keep no active timer.
+      assert :sys.get_state(live.pid).socket.assigns.tick_ref == nil
+
+      send(live.pid, {:solve_started, ctx.plan.id, DateTime.utc_now()})
+      _ = render(live)
+      first_ref = :sys.get_state(live.pid).socket.assigns.tick_ref
+      assert is_reference(first_ref)
+
+      send(live.pid, :tick)
+      _ = render(live)
+      state = :sys.get_state(live.pid).socket.assigns
+      assert state.tick == 1
+      assert is_reference(state.tick_ref)
+      refute state.tick_ref == first_ref
+
+      send(live.pid, {:solve_finished, ctx.plan.id, {:ok, %{}}})
+      _ = render(live)
+      assert :sys.get_state(live.pid).socket.assigns.tick_ref == nil
+    end
+
     test "a failed solve explains what to check first", %{conn: conn} = ctx do
       {:ok, live, _html} = live(conn, ~p"/terms/#{ctx.term}/plans/#{ctx.plan}?tab=board")
 

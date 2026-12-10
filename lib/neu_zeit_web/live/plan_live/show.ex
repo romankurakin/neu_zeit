@@ -58,21 +58,39 @@ defmodule NeuZeitWeb.PlanLive.Show do
      |> assign(:solving_since, PlanRuns.started_at(id))
      |> assign(:last_result, PlanRuns.last_result(id))
      |> assign(:tick, 0)
+     |> assign(:tick_ref, nil)
      |> assign(:publishing, false)
      |> assign(:acknowledged, %{})
      |> assign(:gate, [])
      |> assign(:publish_form, nil)
+     |> schedule_tick()
      |> load_board()}
   end
 
   defp subscribe(socket, plan_id) do
     if connected?(socket) do
       :ok = PlanRuns.subscribe(plan_id)
-      # Updates elapsed time once per second while a calculation runs.
-      :timer.send_interval(1_000, self(), :tick)
     end
 
     socket
+  end
+
+  defp schedule_tick(socket) do
+    socket = cancel_tick(socket)
+
+    if connected?(socket) and socket.assigns.solving_since != nil do
+      assign(socket, :tick_ref, Process.send_after(self(), :tick, 1_000))
+    else
+      socket
+    end
+  end
+
+  defp cancel_tick(socket) do
+    if ref = socket.assigns[:tick_ref] do
+      Process.cancel_timer(ref, async: false, info: false)
+    end
+
+    assign(socket, :tick_ref, nil)
   end
 
   @impl true
@@ -379,17 +397,23 @@ defmodule NeuZeitWeb.PlanLive.Show do
   @impl true
   def handle_info(:tick, socket) do
     if socket.assigns.solving_since do
-      {:noreply, update(socket, :tick, &(&1 + 1))}
+      {:noreply, socket |> assign(:tick_ref, nil) |> update(:tick, &(&1 + 1)) |> schedule_tick()}
     else
-      {:noreply, socket}
+      {:noreply, assign(socket, :tick_ref, nil)}
     end
   end
 
   def handle_info({:solve_started, _plan_id, started_at}, socket),
-    do: {:noreply, assign(socket, :solving_since, started_at)}
+    do: {:noreply, socket |> assign(:solving_since, started_at) |> schedule_tick()}
 
   def handle_info({:solve_finished, _plan_id, result}, socket) do
-    socket = socket |> assign(:solving_since, nil) |> assign(:last_result, result) |> load_board()
+    socket =
+      socket
+      |> cancel_tick()
+      |> assign(:solving_since, nil)
+      |> assign(:last_result, result)
+      |> load_board()
+
     socket = if match?({:ok, _}, result), do: assign(socket, :undo, []), else: socket
     {:noreply, flash_result(socket, result)}
   end
