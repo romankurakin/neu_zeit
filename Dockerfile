@@ -1,5 +1,5 @@
 ARG ELIXIR_IMAGE=elixir:1.20-slim
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13
 ARG RUNNER_IMAGE=debian:trixie-slim
 ARG NODE_IMAGE=node:24-bookworm-slim
 
