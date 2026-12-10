@@ -913,6 +913,839 @@ class EnumerationTests(unittest.TestCase):
                     self.assertTrue(result["ok"])
                     self.assertEqual(result["objective"], best)
 
+    def _brute_force_solve(self, spec):
+        """Independent brute-force oracle for small specs covering every constraint family.
+
+        Returns None when infeasible, or (base_cost, active_days_cost, full_cost)
+        under the two-phase lexicographic order used by cp_sat_solve.
+        """
+        import itertools
+        from collections import Counter
+
+        days_count = int(spec["grid"]["days_count"])
+        slots_per_day = int(spec["grid"]["slots_per_day"])
+        room_buildings = {str(r["id"]): str(r["building_id"]) for r in spec["rooms"]}
+        excluded = {
+            (int(c["week"]), int(c["day"])) for c in spec.get("excluded_cells", [])
+        }
+        fixed = spec.get("fixed", {})
+        current = spec.get("current", {})
+        weights = spec["soft"]["weights"]
+
+        sessions = spec["sessions"]
+        sessions_by_id = {str(s["id"]): s for s in sessions}
+        domains = []
+        raw_domains = {}
+
+        for s in sessions:
+            sid = str(s["id"])
+            duration = int(s.get("duration_slots", 1))
+            online = s.get("delivery_mode", "in_person") == "online"
+            rooms = [None] if online else [str(r) for r in s["allowed_rooms"]]
+            raw_starts = s.get("allowed_starts")
+            if raw_starts is None:
+                starts = [
+                    (d, sl)
+                    for d in range(1, days_count + 1)
+                    for sl in range(1, slots_per_day - duration + 2)
+                ]
+            else:
+                starts = sorted(
+                    {
+                        (int(c["day"]), int(c["slot"]))
+                        for c in raw_starts
+                        if 1 <= int(c["day"]) <= days_count
+                        and 1 <= int(c["slot"]) <= slots_per_day - duration + 1
+                    }
+                )
+            choose_week = bool(s.get("choose_week", False))
+            weeks = sorted({int(w) for w in s["weeks"]})
+            blocked_all = set()
+            blocked_weekly = set()
+            for b in s.get("blocked_assignments", []):
+                b_room = None if b.get("room") is None else str(b["room"])
+                if "week" in b:
+                    blocked_weekly.add(
+                        (int(b["day"]), int(b["slot"]), b_room, int(b["week"]))
+                    )
+                else:
+                    blocked_all.add((int(b["day"]), int(b["slot"]), b_room))
+
+            # Unblocked candidate domain (used to check whether `current` is in-domain).
+            base_candidates = {(d, sl, r) for d, sl in starts for r in rooms}
+            raw_domains[sid] = (base_candidates, set(weeks), choose_week)
+
+            if choose_week:
+                dom = [
+                    (d, sl, r, w)
+                    for d, sl in starts
+                    for r in rooms
+                    for w in weeks
+                    if (w, d) not in excluded
+                    and (d, sl, r) not in blocked_all
+                    and (d, sl, r, w) not in blocked_weekly
+                ]
+            else:
+                dom = [
+                    (d, sl, r, None)
+                    for d, sl in starts
+                    for r in rooms
+                    if (d, sl, r) not in blocked_all
+                ]
+
+            if sid in fixed:
+                fp = fixed[sid]
+                f_room = None if fp.get("room") is None else str(fp["room"])
+                f_week = int(fp["weeks"][0]) if choose_week else None
+                target = (int(fp["day"]), int(fp["slot"]), f_room, f_week)
+                dom = [target] if target in dom else []
+
+            domains.append(dom)
+
+        room_groups = spec["hard"]["room_groups"]
+        exclusive_groups = spec["hard"]["exclusive_groups"]
+        building_groups = spec["soft"].get("building_groups", [])
+        gap_groups = spec["soft"].get("gap_groups", [])
+        active_day_groups = spec["soft"].get("active_day_groups", gap_groups)
+        sequence_pairs = spec["soft"].get("sequence_pairs", [])
+
+        w_balance = int(weights.get("weekly_balance", 100))
+        w_perturb = int(weights.get("perturbation", 0))
+        w_excluded = int(weights.get("excluded_days", 0))
+        w_building = int(weights.get("building", 0))
+        w_gaps = int(weights.get("gaps", 0))
+        w_sequence = int(weights.get("sequence", 0))
+        w_active = int(weights.get("active_days", 0))
+
+        # Group choose_week sessions by workload for automatic_workload_terms.
+        workloads = {}
+        for s in sessions:
+            if s.get("choose_week", False):
+                key = s.get("workload", str(s["id"]))
+                workloads.setdefault(key, []).append(s)
+
+        # Helper returning sessions of a soft group active in its week.
+        def active_in_group(group, assigned):
+            week = group.get("week")
+            members = []
+            for raw_sid in group["session_ids"]:
+                sid = str(raw_sid)
+                s = sessions_by_id[sid]
+                if week is None:
+                    members.append(sid)
+                elif s.get("choose_week", False):
+                    if assigned[sid][3] == int(week):
+                        members.append(sid)
+                elif int(week) in {int(w) for w in s["weeks"]}:
+                    members.append(sid)
+            return members
+
+        best = None
+        for combo in itertools.product(*domains):
+            assigned = {
+                str(s["id"]): pos for s, pos in zip(sessions, combo, strict=True)
+            }
+            occupied_by_sid = {}
+            for s in sessions:
+                sid = str(s["id"])
+                day, slot, _room, chosen_week = assigned[sid]
+                duration = int(s.get("duration_slots", 1))
+                active_weeks = (
+                    {chosen_week}
+                    if s.get("choose_week", False)
+                    else {int(w) for w in s["weeks"]}
+                )
+                occupied_by_sid[sid] = {
+                    (w, day, sl)
+                    for w in active_weeks
+                    for sl in range(slot, slot + duration)
+                }
+
+            # Check hard room_groups.
+            conflict = False
+            for group in room_groups:
+                room_id = str(group["room_id"])
+                used = set()
+                for sid in group["session_ids"]:
+                    sid = str(sid)
+                    if assigned[sid][2] != room_id:
+                        continue
+                    if used & occupied_by_sid[sid]:
+                        conflict = True
+                        break
+                    used |= occupied_by_sid[sid]
+                if conflict:
+                    break
+            if conflict:
+                continue
+
+            # Check hard exclusive_groups.
+            for group in exclusive_groups:
+                used = set()
+                for sid in group["session_ids"]:
+                    sid = str(sid)
+                    if used & occupied_by_sid[sid]:
+                        conflict = True
+                        break
+                    used |= occupied_by_sid[sid]
+                if conflict:
+                    break
+            if conflict:
+                continue
+
+            # Compute exact base_cost matching cp_sat_solve stage 1.
+            base_cost = 0
+
+            # 1. automatic_workload_terms (spread + sliding windows + unique positions).
+            for group in workloads.values():
+                weeks = sorted({int(w) for s in group for w in s["weeks"]})
+                counts = Counter(assigned[str(s["id"])][3] for s in group)
+                for w in weeks:
+                    base_cost += w_balance * abs(len(weeks) * counts[w] - len(group))
+                if 1 < len(group) < len(weeks):
+                    win_size = max(2, round(len(weeks) / len(group)))
+                    for offset in range(len(weeks) - win_size + 1):
+                        window = weeks[offset : offset + win_size]
+                        win_sum = sum(counts[w] for w in window)
+                        base_cost += w_balance * abs(
+                            len(weeks) * win_sum - win_size * len(group)
+                        )
+                positions = {
+                    (
+                        assigned[str(s["id"])][0],
+                        assigned[str(s["id"])][1],
+                        assigned[str(s["id"])][2],
+                    )
+                    for s in group
+                }
+                base_cost += len(positions)
+
+            # 2. perturbation_terms.
+            if w_perturb > 0:
+                for sid, old in current.items():
+                    sid = str(sid)
+                    old_room = None if old.get("room") is None else str(old["room"])
+                    old_pos = (int(old["day"]), int(old["slot"]), old_room)
+                    base_candidates, candidate_weeks, choose_week = raw_domains[sid]
+                    if old_pos not in base_candidates:
+                        continue
+                    day, slot, room, chosen_week = assigned[sid]
+                    old_weeks = [int(w) for w in old.get("weeks", [])]
+                    if (
+                        choose_week
+                        and len(old_weeks) == 1
+                        and old_weeks[0] in candidate_weeks
+                    ):
+                        same = (day, slot, room, chosen_week) == (
+                            *old_pos,
+                            old_weeks[0],
+                        )
+                    else:
+                        same = (day, slot, room) == old_pos
+                    if not same:
+                        base_cost += w_perturb
+
+            # 3. excluded_day_terms (recurring sessions only).
+            if w_excluded > 0 and excluded:
+                for s in sessions:
+                    if s.get("choose_week", False):
+                        continue
+                    day = assigned[str(s["id"])][0]
+                    lost = sum(1 for w in s["weeks"] if (int(w), day) in excluded)
+                    base_cost += w_excluded * lost
+
+            # 4. building_terms.
+            if w_building > 0:
+                for group in building_groups:
+                    if len(group["session_ids"]) < 2:
+                        continue
+                    members = active_in_group(group, assigned)
+                    for d in range(1, days_count + 1):
+                        used_buildings = {
+                            room_buildings[assigned[sid][2]]
+                            for sid in members
+                            if assigned[sid][0] == d and assigned[sid][2] is not None
+                        }
+                        base_cost += w_building * max(0, len(used_buildings) - 1)
+
+            # 5. gap_terms.
+            if w_gaps > 0 and slots_per_day >= 3:
+                for group in gap_groups:
+                    if len(group["session_ids"]) < 2:
+                        continue
+                    members = active_in_group(group, assigned)
+                    for d in range(1, days_count + 1):
+                        occupied = {
+                            sl
+                            for sid in members
+                            if assigned[sid][0] == d
+                            for sl in range(
+                                assigned[sid][1],
+                                assigned[sid][1]
+                                + int(sessions_by_id[sid].get("duration_slots", 1)),
+                            )
+                        }
+                        if occupied:
+                            base_cost += w_gaps * (
+                                max(occupied) - min(occupied) + 1 - len(occupied)
+                            )
+
+            # 6. sequence_terms.
+            if w_sequence > 0:
+                for pair in sequence_pairs:
+                    l_sid = str(pair["left"])
+                    r_sid = str(pair["right"])
+                    l_day, l_slot, _, _ = assigned[l_sid]
+                    r_day, r_slot, _, _ = assigned[r_sid]
+                    l_dur = int(sessions_by_id[l_sid].get("duration_slots", 1))
+                    r_dur = int(sessions_by_id[r_sid].get("duration_slots", 1))
+                    if l_day != r_day:
+                        dist = slots_per_day
+                    else:
+                        l_end = l_slot + l_dur - 1
+                        r_end = r_slot + r_dur - 1
+                        if l_end + 1 == r_slot or r_end + 1 == l_slot:
+                            dist = 0
+                        elif l_end < r_slot:
+                            dist = max(1, r_slot - l_end)
+                        elif r_end < l_slot:
+                            dist = max(1, l_slot - r_end)
+                        else:
+                            dist = 1
+                    base_cost += w_sequence * dist
+
+            # Stage 2: active_day_terms.
+            active_days_cost = 0
+            if w_active > 0:
+                for group in active_day_groups:
+                    if len(group["session_ids"]) < 2:
+                        continue
+                    members = active_in_group(group, assigned)
+                    days_used = {assigned[sid][0] for sid in members}
+                    active_days_cost += w_active * len(days_used)
+
+            score = (base_cost, active_days_cost, base_cost + active_days_cost)
+            if best is None or score < best:
+                best = score
+
+        return best
+
+    def _conflict_subset_feasible(self, spec, session_ids, active_rule_keys):
+        """Independent brute-force feasibility check for a subset of sessions and rules.
+
+        Matches conflict_model semantics: inactive rules are relaxed while grid
+        bounds, real-room capacity, excluded dates on choose_week, and blocked
+        assignments remain enforced.
+        """
+        import itertools
+
+        days_count = int(spec["grid"]["days_count"])
+        slots_per_day = int(spec["grid"]["slots_per_day"])
+        excluded = {
+            (int(c["week"]), int(c["day"])) for c in spec.get("excluded_cells", [])
+        }
+        rule_specs = spec.get("explanation", {}).get("rules", [])
+        restricted_room_sessions = {
+            str(sid)
+            for rule in rule_specs
+            if rule["kind"] == "allowed_rooms"
+            for sid in rule["session_ids"]
+        }
+        active_rules = [
+            rule
+            for rule in rule_specs
+            if (rule["kind"], str(rule["id"])) in active_rule_keys
+        ]
+        fixed = spec.get("fixed", {})
+
+        sessions = [s for s in spec["sessions"] if str(s["id"]) in set(session_ids)]
+        domains = []
+
+        for s in sessions:
+            sid = str(s["id"])
+            duration = int(s.get("duration_slots", 1))
+            online = s.get("delivery_mode", "in_person") == "online"
+            choose_week = bool(s.get("choose_week", False))
+            weeks = sorted({int(w) for w in s["weeks"]})
+
+            # Start from the whole grid, then filter by active time_profile and
+            # teacher_availability rules.
+            starts = [
+                (d, sl)
+                for d in range(1, days_count + 1)
+                for sl in range(1, slots_per_day - duration + 2)
+            ]
+            for rule in active_rules:
+                if sid not in {str(x) for x in rule["session_ids"]}:
+                    continue
+                if rule["kind"] == "time_profile":
+                    allowed = {(int(c["day"]), int(c["slot"])) for c in rule["starts"]}
+                    starts = [st for st in starts if st in allowed]
+                elif rule["kind"] == "teacher_availability":
+                    allowed_cells = {
+                        (int(c["day"]), int(c["slot"])) for c in rule["cells"]
+                    }
+                    if allowed_cells:
+                        starts = [
+                            (d, sl)
+                            for d, sl in starts
+                            if all(
+                                (d, sl + off) in allowed_cells
+                                for off in range(duration)
+                            )
+                        ]
+
+            if online:
+                rooms = [None]
+            else:
+                rooms = [str(r) for r in s["allowed_rooms"]]
+                # If an allowed_rooms rule applies to this session and is NOT
+                # active, the session may use an unconstrained stand-in room.
+                if sid in restricted_room_sessions and not any(
+                    rule["kind"] == "allowed_rooms"
+                    and sid in {str(x) for x in rule["session_ids"]}
+                    for rule in active_rules
+                ):
+                    rooms = [*rooms, solve.STAND_IN_ROOM]
+
+            blocked_all = set()
+            blocked_weekly = set()
+            for b in s.get("blocked_assignments", []):
+                b_room = None if b.get("room") is None else str(b["room"])
+                if "week" in b:
+                    blocked_weekly.add(
+                        (int(b["day"]), int(b["slot"]), b_room, int(b["week"]))
+                    )
+                else:
+                    blocked_all.add((int(b["day"]), int(b["slot"]), b_room))
+
+            if choose_week:
+                dom = [
+                    (d, sl, r, w)
+                    for d, sl in starts
+                    for r in rooms
+                    for w in weeks
+                    if (w, d) not in excluded
+                    and (d, sl, r) not in blocked_all
+                    and (d, sl, r, w) not in blocked_weekly
+                ]
+            else:
+                dom = [
+                    (d, sl, r, None)
+                    for d, sl in starts
+                    for r in rooms
+                    if (d, sl, r) not in blocked_all
+                ]
+
+            if ("lock", sid) in active_rule_keys and sid in fixed:
+                fp = fixed[sid]
+                f_room = None if fp.get("room") is None else str(fp["room"])
+                f_week = int(fp["weeks"][0]) if choose_week else None
+                target = (int(fp["day"]), int(fp["slot"]), f_room, f_week)
+                dom = [target] if target in dom else []
+
+            if not dom:
+                return False
+            domains.append(dom)
+
+        room_groups = spec["hard"]["room_groups"]
+        active_excl_groups = [
+            [str(x) for x in rule["session_ids"] if str(x) in set(session_ids)]
+            for rule in active_rules
+            if rule["kind"] in ("teacher_load", "group_load")
+        ]
+
+        for combo in itertools.product(*domains):
+            assigned = {
+                str(s["id"]): pos for s, pos in zip(sessions, combo, strict=True)
+            }
+            occupied_by_sid = {}
+            for s in sessions:
+                sid = str(s["id"])
+                day, slot, _room, chosen_week = assigned[sid]
+                duration = int(s.get("duration_slots", 1))
+                active_weeks = (
+                    {chosen_week}
+                    if s.get("choose_week", False)
+                    else {int(w) for w in s["weeks"]}
+                )
+                occupied_by_sid[sid] = {
+                    (w, day, sl)
+                    for w in active_weeks
+                    for sl in range(slot, slot + duration)
+                }
+
+            ok = True
+            for group in room_groups:
+                room_id = str(group["room_id"])
+                used = set()
+                for raw_sid in group["session_ids"]:
+                    sid = str(raw_sid)
+                    if sid not in assigned or assigned[sid][2] != room_id:
+                        continue
+                    if used & occupied_by_sid[sid]:
+                        ok = False
+                        break
+                    used |= occupied_by_sid[sid]
+                if not ok:
+                    break
+            if not ok:
+                continue
+
+            for members in active_excl_groups:
+                if len(members) < 2:
+                    continue
+                used = set()
+                for sid in members:
+                    if used & occupied_by_sid[sid]:
+                        ok = False
+                        break
+                    used |= occupied_by_sid[sid]
+                if not ok:
+                    break
+            if ok:
+                return True
+
+        return False
+
+    def test_extended_constraints_match_exhaustive_search(self):
+        import random
+
+        from benchmark_quality import validate
+
+        rng = random.Random(2026)
+        for case in range(48):
+            with self.subTest(case=case):
+                days_count = 2
+                slots_per_day = 3
+                rooms = [
+                    {"id": "r", "building_id": "main"},
+                    {"id": "q", "building_id": "other"},
+                ]
+                sessions = []
+                # Mix in_person and online, fixed weeks and choose_week, duration 1 and 2.
+                use_choose_week = case % 2 == 0
+                use_online = case % 3 != 0
+                for idx, key in enumerate(["a", "b", "c"]):
+                    duration = 2 if (idx == 0 and case % 4 == 0) else 1
+                    online = use_online and (idx == 2)
+                    choose_week = use_choose_week and (idx in (0, 1))
+                    candidates = [
+                        {"day": d, "slot": sl}
+                        for d in range(1, days_count + 1)
+                        for sl in range(1, slots_per_day - duration + 2)
+                    ]
+                    session = {
+                        "id": key,
+                        "delivery_mode": "online" if online else "in_person",
+                        "allowed_rooms": []
+                        if online
+                        else rng.choice([["r"], ["q"], ["r", "q"]]),
+                        "allowed_starts": rng.sample(
+                            candidates, rng.randint(2, len(candidates))
+                        ),
+                        "duration_slots": duration,
+                        "weeks": ([1, 2, 3] if case % 6 == 2 else [1, 2])
+                        if choose_week
+                        else rng.choice([[1], [2], [1, 2]]),
+                    }
+                    if choose_week:
+                        session["choose_week"] = True
+                        session["workload"] = (
+                            "w_shared" if case % 4 != 2 else f"w_{key}"
+                        )
+                    sessions.append(session)
+
+                ids = [s["id"] for s in sessions]
+                all_weeks = sorted({w for s in sessions for w in s["weeks"]})
+                excl = (
+                    [{"session_ids": ["a", "b"]}]
+                    if case % 5 == 0
+                    else [{"session_ids": ids}]
+                )
+                groups = [
+                    {
+                        "week": week,
+                        "session_ids": [
+                            s["id"] for s in sessions if week in s["weeks"]
+                        ],
+                    }
+                    for week in all_weeks
+                ]
+                # Exercise single-phase (active_days alone) and two-phase (base + active_days).
+                active_only = case % 8 == 7
+                spec = {
+                    "grid": {"days_count": days_count, "slots_per_day": slots_per_day},
+                    "excluded_cells": [{"week": 1, "day": 1}] if case % 3 == 0 else [],
+                    "rooms": rooms,
+                    "sessions": sessions,
+                    "fixed": {},
+                    "current": {},
+                    "hard": {
+                        "room_groups": [
+                            {
+                                "room_id": r["id"],
+                                "session_ids": [
+                                    s["id"]
+                                    for s in sessions
+                                    if r["id"] in s["allowed_rooms"]
+                                ],
+                            }
+                            for r in rooms
+                        ],
+                        "exclusive_groups": excl,
+                    },
+                    "soft": {
+                        "weights": {
+                            "weekly_balance": 0 if active_only else rng.choice([0, 7]),
+                            "building": 0 if active_only else rng.choice([0, 2]),
+                            "gaps": 0 if active_only else rng.choice([0, 3]),
+                            "active_days": rng.choice([2, 4]),
+                            "sequence": 0 if active_only else rng.choice([0, 5]),
+                            "perturbation": 0 if active_only else rng.choice([0, 4]),
+                            "excluded_days": 0 if active_only else rng.choice([0, 6]),
+                        },
+                        "building_groups": groups,
+                        "gap_groups": groups,
+                        "active_day_groups": groups,
+                        "sequence_pairs": [{"left": "a", "right": "b"}]
+                        if not active_only and case % 2 == 1
+                        else [],
+                    },
+                    "requirements": {"all_sessions_placed": True},
+                    "solver": {
+                        "time_limit": 5,
+                        "gap": 0,
+                        "workers": 1,
+                        "seed": 0,
+                        "deterministic": True,
+                    },
+                }
+
+                # Exercise current (perturbation), including both in-domain and choose_week.
+                if not active_only and case % 3 == 1:
+                    s0 = sessions[0]
+                    start0 = s0["allowed_starts"][0]
+                    room0 = (
+                        None
+                        if s0["delivery_mode"] == "online"
+                        else s0["allowed_rooms"][0]
+                    )
+                    cur0 = {"day": start0["day"], "slot": start0["slot"], "room": room0}
+                    if s0.get("choose_week"):
+                        cur0["weeks"] = [s0["weeks"][0]]
+                    spec["current"][s0["id"]] = cur0
+
+                # Exercise fixed lock on a choose_week or online session.
+                if case % 6 == 0:
+                    target_s = sessions[2]
+                    start_t = target_s["allowed_starts"][0]
+                    room_t = (
+                        None
+                        if target_s["delivery_mode"] == "online"
+                        else target_s["allowed_rooms"][0]
+                    )
+                    spec["fixed"][target_s["id"]] = {
+                        "day": start_t["day"],
+                        "slot": start_t["slot"],
+                        "room": room_t,
+                    }
+
+                best = self._brute_force_solve(spec)
+                result = solve.cp_sat_solve(spec, time.monotonic())
+                if best is None:
+                    self.assertEqual(result["status"], "INFEASIBLE")
+                else:
+                    self.assertTrue(result["ok"], f"case {case}: {result}")
+                    self.assertEqual(result["objective"], best[2], f"case {case}")
+                    validate(spec, result["assignment"])
+
+    def test_infeasible_conflicts_are_sound_and_minimal(self):
+        import random
+
+        rng = random.Random(31415)
+        checked = 0
+        for case in range(60):
+            days_count = 2
+            slots_per_day = 2
+            all_cells = [
+                {"day": d, "slot": sl}
+                for d in range(1, days_count + 1)
+                for sl in range(1, slots_per_day + 1)
+            ]
+            rooms = [
+                {"id": "r1", "building_id": "main"},
+                {"id": "r2", "building_id": "main"},
+            ]
+
+            # Generate tight 3-session instances with explanation rules to trigger
+            # diverse infeasibility conflicts (availability, profile, room, load, lock).
+            avail_cells = rng.sample(all_cells, rng.randint(1, 2))
+            profile_starts = rng.sample(all_cells, rng.randint(1, 2))
+            restrict_rooms = rng.choice([True, False])
+            s2_online = case % 5 == 0
+            s0_choose = case % 7 == 0
+
+            allowed_for_t1 = [c for c in profile_starts if c in avail_cells]
+            sessions = [
+                {
+                    "id": "a",
+                    "delivery_mode": "in_person",
+                    "allowed_rooms": ["r1"] if restrict_rooms else ["r1", "r2"],
+                    "allowed_starts": allowed_for_t1,
+                    "duration_slots": 1,
+                    "weeks": [1, 2] if s0_choose else [1],
+                    "choose_week": s0_choose,
+                },
+                {
+                    "id": "b",
+                    "delivery_mode": "in_person",
+                    "allowed_rooms": ["r1"] if restrict_rooms else ["r1", "r2"],
+                    "allowed_starts": avail_cells,
+                    "duration_slots": 1,
+                    "weeks": [1],
+                },
+                {
+                    "id": "c",
+                    "delivery_mode": "online" if s2_online else "in_person",
+                    "allowed_rooms": [] if s2_online else ["r1"],
+                    "allowed_starts": avail_cells,
+                    "duration_slots": 1,
+                    "weeks": [1],
+                },
+            ]
+            rules = [
+                {
+                    "kind": "time_profile",
+                    "id": "tp-1",
+                    "session_ids": ["a"],
+                    "starts": profile_starts,
+                },
+                {
+                    "kind": "teacher_availability",
+                    "id": "ta-1",
+                    "session_ids": ["a", "b", "c"],
+                    "cells": avail_cells,
+                },
+                {
+                    "kind": "teacher_load",
+                    "id": "tl-1",
+                    "session_ids": ["a", "b"] if case % 2 == 0 else ["a", "b", "c"],
+                },
+                {
+                    "kind": "group_load",
+                    "id": "gl-1",
+                    "session_ids": ["b", "c"],
+                },
+            ]
+            if restrict_rooms:
+                rules.append(
+                    {
+                        "kind": "allowed_rooms",
+                        "id": "ar-1",
+                        "session_ids": ["a", "b"] if s2_online else ["a", "b", "c"],
+                    }
+                )
+            elif not s2_online:
+                rules.append(
+                    {
+                        "kind": "allowed_rooms",
+                        "id": "ar-c",
+                        "session_ids": ["c"],
+                    }
+                )
+
+            fixed = {}
+            if case % 4 == 0 and avail_cells:
+                c0 = avail_cells[0]
+                fixed["b"] = {"day": c0["day"], "slot": c0["slot"], "room": "r1"}
+
+            spec = {
+                "grid": {"days_count": days_count, "slots_per_day": slots_per_day},
+                "excluded_cells": [],
+                "rooms": rooms,
+                "sessions": sessions,
+                "fixed": fixed,
+                "current": {},
+                "hard": {
+                    "room_groups": [
+                        {
+                            "room_id": r["id"],
+                            "session_ids": [
+                                s["id"]
+                                for s in sessions
+                                if r["id"] in s["allowed_rooms"]
+                            ],
+                        }
+                        for r in rooms
+                    ],
+                    "exclusive_groups": [
+                        {
+                            "session_ids": ["a", "b"]
+                            if case % 2 == 0
+                            else ["a", "b", "c"]
+                        },
+                        {"session_ids": ["b", "c"]},
+                    ],
+                },
+                "soft": {
+                    "weights": {
+                        "building": 0,
+                        "gaps": 0,
+                        "active_days": 0,
+                        "sequence": 0,
+                        "perturbation": 0,
+                    },
+                    "building_groups": [],
+                    "gap_groups": [],
+                    "active_day_groups": [],
+                    "sequence_pairs": [],
+                },
+                "explanation": {"rules": rules},
+                "requirements": {"all_sessions_placed": True},
+                "solver": {
+                    "time_limit": 2,
+                    "gap": 0,
+                    "workers": 1,
+                    "seed": 0,
+                    "deterministic": True,
+                },
+            }
+
+            if self._brute_force_solve(spec) is not None:
+                continue
+
+            checked += 1
+            with self.subTest(case=case):
+                result = solve.cp_sat_solve(spec, time.monotonic())
+                self.assertEqual(result["status"], "INFEASIBLE")
+                conflict = result.get("conflict")
+                self.assertIsNotNone(conflict, f"case {case}: expected conflict")
+                self.assertTrue(conflict["minimal"], f"case {case}: expected minimal")
+                rule_keys = {
+                    (rule["kind"], str(rule["id"])) for rule in conflict["rules"]
+                }
+                conflict_sessions = list(conflict["session_ids"])
+                self.assertTrue(rule_keys)
+                self.assertTrue(conflict_sessions)
+
+                # Soundness: the returned rule subset on the returned sessions is infeasible.
+                self.assertFalse(
+                    self._conflict_subset_feasible(spec, conflict_sessions, rule_keys),
+                    f"case {case}: returned conflict is actually feasible: {conflict}",
+                )
+
+                # Minimality: removing any single rule makes the conflict feasible.
+                for key in rule_keys:
+                    self.assertTrue(
+                        self._conflict_subset_feasible(
+                            spec, conflict_sessions, rule_keys - {key}
+                        ),
+                        f"case {case}: rule {key} is redundant in {conflict}",
+                    )
+
+        self.assertGreaterEqual(checked, 20)
+
 
 class QualityBenchmarkTests(unittest.TestCase):
     def test_reference_exposes_the_cost_of_prioritizing_existing_placements(self):
