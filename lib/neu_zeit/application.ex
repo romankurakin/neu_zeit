@@ -10,9 +10,7 @@ defmodule NeuZeit.Application do
       NeuZeit.Repo,
       {DNSCluster, query: Application.get_env(:neu_zeit, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: NeuZeit.PubSub},
-      NeuZeit.Solver.Runner,
-      {Task.Supervisor, name: NeuZeit.Solver.PlanRuns.Tasks},
-      NeuZeit.Solver.PlanRuns,
+      NeuZeit.Solver.Supervisor,
       NeuZeitWeb.RateLimit,
       # Start the endpoint after its dependencies.
       NeuZeitWeb.Endpoint
