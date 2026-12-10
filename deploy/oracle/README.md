@@ -80,6 +80,8 @@ Then deploy with `ADMIN_EMAIL` set. Those servers lack `--tool sign-in-link`; in
 
 The configuration uses two E2.1.Micro servers (1 GB each), two 50 GB disks, private buckets and free Bastion. Each host has 2 GB of swap on its existing disk; builds are slower on Micro. HTTP/HTTPS are public; PostgreSQL accepts only the application. The database has a public IP for outbound downloads, with no public ingress.
 
+New application servers set `SOLVER_MAX_MEMORY_MB=1536` in `compose.application.yaml` so the solver stops with an error before it can trigger the Linux OOM killer. Existing hosts do not get Compose file changes on redeploy; to enable the same cap, append `SOLVER_MAX_MEMORY_MB='1536'` to `/opt/neu-zeit/application.env` in the `console` shell and deploy again.
+
 PostgreSQL dumps run daily and before deployment. Seven daily slots, at most 1 GiB each, bound storage; oversized backups fail. Restore with `pg_restore`. Check `systemctl status neu-zeit-backup.service` in the database console. Container logs rotate at three 10 MB files per container; deployment logs are in `/opt/neu-zeit/operation.log`.
 
 The controller checks existing allocations and reserves 8 GiB within the stricter 10 GB Standard storage allowance. There is no paid fallback. Account-wide request and traffic limits still apply; Always Free capacity is not guaranteed and idle VMs can be reclaimed.
