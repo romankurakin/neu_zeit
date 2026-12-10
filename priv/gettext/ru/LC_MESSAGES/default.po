@@ -4060,9 +4060,9 @@ msgstr "Поменять местами"
 msgid "Measure"
 msgstr "Показатель"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:19
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:54
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:101
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:26
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:61
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:108
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:7
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:45
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:60
@@ -4133,7 +4133,7 @@ msgstr "Ко входу"
 msgid "Email"
 msgstr "Электронная почта"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:34
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:41
 #, elixir-autogen, elixir-format
 msgid "If this address may sign in, a link is on its way. It works once, for %{minutes} minutes."
 msgstr "Если с этого адреса разрешён вход, письмо со ссылкой уже отправлено. Ссылка работает один раз в течение %{minutes} минут."
@@ -4204,7 +4204,7 @@ msgstr "Ключ доступа не добавлен. Попробуйте сн
 msgid "This device already holds a passkey for this account."
 msgstr "На этом устройстве уже есть ключ доступа для этого аккаунта."
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:91
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:98
 #, elixir-autogen, elixir-format
 msgid "This passkey did not sign you in. Try again, or ask for a link by email."
 msgstr "Войти с этим ключом не удалось. Попробуйте снова или получите ссылку по почте."
@@ -4331,3 +4331,9 @@ msgstr "Достигнут предел памяти"
 #, elixir-autogen, elixir-format
 msgid "Memory limit reached. A complete timetable was not found."
 msgstr "Достигнут предел памяти. Полное расписание не найдено."
+
+#: lib/neu_zeit_web/rate_limit.ex:176
+#: lib/neu_zeit_web/rate_limit.ex:187
+#, elixir-autogen, elixir-format
+msgid "Too many requests. Wait a moment and try again."
+msgstr "Слишком много запросов. Подождите немного и попробуйте снова."

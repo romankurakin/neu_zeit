@@ -4,6 +4,13 @@ defmodule NeuZeitWeb.SignInController do
   alias NeuZeit.Accounts
   alias NeuZeitWeb.{Auth, Passkeys}
 
+  plug NeuZeitWeb.RateLimit,
+       [bucket: :sign_in_link, limit: 5, window_seconds: 60] when action in [:send_link]
+
+  plug NeuZeitWeb.RateLimit,
+       [bucket: :sign_in_passkey, limit: 20, window_seconds: 60, format: :json]
+       when action in [:challenge, :passkey]
+
   # The session keeps the challenge until the browser answers. It is removed on
   # the first answer, so each challenge is checked once.
   @challenge "passkey_authentication"

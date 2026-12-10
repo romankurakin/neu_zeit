@@ -4021,9 +4021,9 @@ msgstr "Tauschen"
 msgid "Measure"
 msgstr "Kennzahl"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:19
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:54
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:101
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:26
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:61
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:108
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:7
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:45
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:60
@@ -4094,7 +4094,7 @@ msgstr "Zur Anmeldung"
 msgid "Email"
 msgstr "E-Mail"
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:34
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:41
 #, elixir-autogen, elixir-format
 msgid "If this address may sign in, a link is on its way. It works once, for %{minutes} minutes."
 msgstr "Wenn sich diese Adresse anmelden darf, ist ein Link unterwegs. Er funktioniert einmal und %{minutes} Minuten lang."
@@ -4165,7 +4165,7 @@ msgstr "Der Passkey wurde nicht hinzugefügt. Versuchen Sie es erneut."
 msgid "This device already holds a passkey for this account."
 msgstr "Auf diesem Gerät gibt es bereits einen Passkey für dieses Konto."
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:91
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:98
 #, elixir-autogen, elixir-format
 msgid "This passkey did not sign you in. Try again, or ask for a link by email."
 msgstr "Die Anmeldung mit diesem Passkey ist fehlgeschlagen. Versuchen Sie es erneut oder fordern Sie einen Link per E-Mail an."
@@ -4292,3 +4292,9 @@ msgstr "Speicherlimit erreicht"
 #, elixir-autogen, elixir-format
 msgid "Memory limit reached. A complete timetable was not found."
 msgstr "Speicherlimit erreicht. Kein vollständiger Stundenplan gefunden."
+
+#: lib/neu_zeit_web/rate_limit.ex:176
+#: lib/neu_zeit_web/rate_limit.ex:187
+#, elixir-autogen, elixir-format
+msgid "Too many requests. Wait a moment and try again."
+msgstr "Zu viele Anfragen. Warten Sie einen Moment und versuchen Sie es erneut."

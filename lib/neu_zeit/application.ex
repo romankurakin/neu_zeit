@@ -13,6 +13,7 @@ defmodule NeuZeit.Application do
       NeuZeit.Solver.Runner,
       {Task.Supervisor, name: NeuZeit.Solver.PlanRuns.Tasks},
       NeuZeit.Solver.PlanRuns,
+      NeuZeitWeb.RateLimit,
       # Start the endpoint after its dependencies.
       NeuZeitWeb.Endpoint
     ]

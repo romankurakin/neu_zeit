@@ -8,6 +8,17 @@ defmodule NeuZeitWeb.SignInTest do
 
   @moduletag :signed_out
 
+  setup %{conn: conn} do
+    {:ok, conn: unique_client_conn(conn)}
+  end
+
+  # Give each async test its own client IP so sign-in tests do not share one
+  # rate-limit bucket on 127.0.0.1.
+  defp unique_client_conn(conn \\ build_conn()) do
+    n = :erlang.unique_integer([:positive])
+    %{conn | remote_ip: {198, 51, 100 + div(rem(n, 65_024), 254), rem(n, 254) + 1}}
+  end
+
   defp sent_link_token do
     assert_received {:email, email}
     assert [_, token] = Regex.run(~r{/sign-in/link/([\w-]+)}, email.text_body)
@@ -115,7 +126,7 @@ defmodule NeuZeitWeb.SignInTest do
       forged = %{VirtualAuthenticator.new() | credential_id: authenticator.credential_id}
 
       assert conn |> sign_in_with(VirtualAuthenticator.new()) |> json_response(422)
-      assert build_conn() |> sign_in_with(forged) |> json_response(422)
+      assert unique_client_conn() |> sign_in_with(forged) |> json_response(422)
     end
 
     test "is refused without a challenge", %{conn: conn} do
@@ -135,14 +146,17 @@ defmodule NeuZeitWeb.SignInTest do
     test "is refused when its counter went back", %{conn: conn} do
       authenticator = registered_passkey()
 
-      assert build_conn() |> sign_in_with(authenticator, sign_count: 7) |> json_response(200)
+      assert unique_client_conn()
+             |> sign_in_with(authenticator, sign_count: 7)
+             |> json_response(200)
+
       assert conn |> sign_in_with(authenticator, sign_count: 3) |> json_response(422)
     end
 
     test "of an added administrator works until the account is removed", %{conn: conn} do
       added = user_fixture()
       authenticator = registered_passkey(added)
-      assert build_conn() |> sign_in_with(authenticator) |> json_response(200)
+      assert unique_client_conn() |> sign_in_with(authenticator) |> json_response(200)
 
       {:ok, _hashes} = Accounts.remove_admin(admin_fixture(), added)
       assert conn |> sign_in_with(authenticator) |> json_response(422)

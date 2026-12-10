@@ -60,7 +60,8 @@ if config_env() == :prod do
   config :neu_zeit,
     api_token: System.get_env("API_TOKEN"),
     admin_email: System.get_env("ADMIN_EMAIL"),
-    mail_from: System.get_env("MAIL_FROM") || System.get_env("SMTP_USERNAME")
+    mail_from: System.get_env("MAIL_FROM") || System.get_env("SMTP_USERNAME"),
+    trusted_proxies: System.get_env("TRUSTED_PROXIES")
 
   # Port 465 opens TLS at once; other ports, usually 587, upgrade with STARTTLS.
   # Without SMTP_HOST no letter is sent; bin/sign-in-link prints a link instead.
