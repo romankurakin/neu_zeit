@@ -1,0 +1,4 @@
+# The Oracle release archive comes from git archive, and host.py rejects every
+# member that is not a regular file or directory. Agent links stay out of it.
+/CLAUDE.md export-ignore
+/.claude/skills export-ignore

@@ -729,6 +729,14 @@ class HostTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unsafe path"):
             host.unpack(path, self.root / "build")
 
+    def test_repository_release_archive_unpacks_on_the_host(self):
+        # A committed symlink would stop every deploy at unpack; .gitattributes excludes them.
+        _, data, _ = demo.source_archive("HEAD")
+        path = self.root / "source.tar.gz"
+        path.write_bytes(data)
+        host.unpack(path, self.root / "build")
+        self.assertTrue((self.root / "build" / "mix.exs").is_file())
+
     def test_secret_files_are_private(self):
         path = self.root / "secrets"
         host.write(path, "secret")
