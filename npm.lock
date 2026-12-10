@@ -4,76 +4,76 @@
     "@oxlint-tsgolint/darwin-arm64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-CUJEdbSZ54+Xy9OXqOhWLTKZKV0BBiV7C2i/ygyVmXtkUNXx5YCzN8DpSSshTAKktoL7S+tnQ/ftFG/i7X896w==",
+      "integrity": "sha512-yPUFODKwEHNvSI54M6samyEAkjwe+Tt+MgPy5k6f2tojZ1YIEufwubkY7B8Ry2EJ3uOBGwO+lrHTfd3d3/LNeg==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/darwin-arm64/-/darwin-arm64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/darwin-arm64/-/darwin-arm64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@oxlint-tsgolint/darwin-x64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-pXfBb5BqONCcgrXQNUZWXgiYmRSWJzd97S8i41VVOh6ut0tyo+cJ5FKFpczDHxiVNfj/3e7c9B4MtztNdpIVCw==",
+      "integrity": "sha512-D2LJsW2RaIcG3bi0qL3e1VMIx6xEM6xeYaoXBScOCdxsJNkaGTOMfGOgZcTlm8vk2HnsCU4DPS10MgV1PMhxAw==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/darwin-x64/-/darwin-x64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/darwin-x64/-/darwin-x64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@oxlint-tsgolint/linux-arm64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-roP7zujb/QDPzDwEKsFFpzNHHy91/Y7oX9vQXk78ekyZtcQj1QXDIMH33gjDdHBfRl4K9pZ36xhRgrP4Zr+R8A==",
+      "integrity": "sha512-8rKl7j0naU4pIU7+N5hk3S6TLqQLP46LLnNcj5x5P2eDEjL8CpBsWMmuEB/NdYKV3R8CQ/RZuO8dr8TXXvvLmg==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/linux-arm64/-/linux-arm64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/linux-arm64/-/linux-arm64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@oxlint-tsgolint/linux-x64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-UDezNqdECVmngu2TPnjaS1YoAmcTaBoI5lV9vk3VahBxoi+I5r9k3iJTT7qZoYWOXTD/7T7bNcwRgrocR6BscQ==",
+      "integrity": "sha512-VHD84yifxfJuaDq51SHWxqBfZ7h2JJ1HCvk8nKTOBtWmkFeBBLgh29gHdHrZVitR39FO07mdSatne6VUyCATfQ==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/linux-x64/-/linux-x64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/linux-x64/-/linux-x64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@oxlint-tsgolint/win32-arm64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-uJZhqB6pdXLuN+AD1F5082byyQti/NPmJA77GtcFlmT2HzRelqbNls3SaIqxpjdFgvSBF9g0yOKGBkGFg7kX8Q==",
+      "integrity": "sha512-2P7oJtofm6NJZ62TaEB89sexWDom0kpExL6ILBKN+F1Vwwrog1vrobeNQqCBwMSZw0kN0Uvfb711xUVidLqv0Q==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/win32-arm64/-/win32-arm64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/win32-arm64/-/win32-arm64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@oxlint-tsgolint/win32-x64": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-FkDRm8hx9OwzGQqyWG1tO5QrTLRApff9DzSgpz9QZau37BR8d1VYKOxMLGf6shPZntJFoTwIIJYT68VndYDCog==",
+      "integrity": "sha512-DoJefH72ocXA2URCd07or65X0bR0UV1nTaJd6zFL6g3rHW3t4Ob/hsvRFRAPT4N/ufrfGXkcXxOEWUTsh6U5yg==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/win32-x64/-/win32-x64-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/@oxlint-tsgolint/win32-x64/-/win32-x64-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "@simplewebauthn/browser": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-1odWVqeEBTl7lJ9zMKLEsmTlnyrDO5iRcTvfMKKk1WThUnp/i8JJdffdj2icP+tty159s4PgwE3BiMoEW9NFow==",
+      "integrity": "sha512-NQlI3PqGBCJ6HN/VdEltGWr4fqPawbDftgULgMJKd9H84rcJ/I7u11zXjCz7hBHf3/RlhOhXIeuPJo7jbJhu7w==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@simplewebauthn/browser/-/browser-14.0.0.tgz",
-      "version": "14.0.0"
+      "tarball": "https://registry.npmjs.org/@simplewebauthn/browser/-/browser-14.2.0.tgz",
+      "version": "14.2.0"
     },
     "@types/node": {
       "dependencies": {
-        "undici-types": "~7.18.0"
+        "undici-types": ">=7.24.0 <7.24.7"
       },
       "has_install_script": false,
-      "integrity": "sha512-YJ7EqCstVTzIr0fMr7qul/977en+pQHrfmuKIo6Zr9i75Be21dr3MovcfvGtyvi2HAUrRerWps5sMO9I7WaxDw==",
+      "integrity": "sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@types/node/-/node-24.13.4.tgz",
-      "version": "24.13.4"
+      "tarball": "https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz",
+      "version": "24.19.4"
     },
     "@types/phoenix": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-oN9ive//QSBkf19rfDv45M7eZPi0eEXylht2OLEXicu5b4KoQ1OzXIw+xDSGWxSxe1JmepRR/ZH283vsu518/Q==",
+      "integrity": "sha512-8uBiGk2kDk+e0/9eq8CWuDG5VLrS50roV4doR3xn21/EL8olbWSi2TBNa/CFJS00VLOuawH/UGQQsn+2W8tNrA==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/@types/phoenix/-/phoenix-1.6.7.tgz",
-      "version": "1.6.7"
+      "tarball": "https://registry.npmjs.org/@types/phoenix/-/phoenix-1.6.8.tgz",
+      "version": "1.6.8"
     },
     "@types/sortablejs": {
       "dependencies": {},
@@ -256,18 +256,18 @@
         "atomico": "^1.79.2"
       },
       "has_install_script": false,
-      "integrity": "sha512-zY/Ueh+p6O+LKPYqNB13dATgNuazAHS0n3JbtKyUmMoQfRq5mC2/zFI3UV2X3g+2lZn2BBwr1Z+HxyG9Dt/6lw==",
+      "integrity": "sha512-zBz8ygOnVpkkuaGq0RKa4/j8ZAkrePonivLhuXmm7Qu9bbK2+MXJCGeZX7rlUDWPnd+5GDyoudwjE5uQz/meaA==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/cally/-/cally-0.9.2.tgz",
-      "version": "0.9.2"
+      "tarball": "https://registry.npmjs.org/cally/-/cally-0.10.1.tgz",
+      "version": "0.10.1"
     },
     "daisyui": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-8JQFneb+okHxzPimTGvRKX+5XF03GyAwGw7BaV6+6XpzW0klGuzc4rdfUpLQxIYPKEziwwlrsYfcxoltF2Rowg==",
+      "integrity": "sha512-BCMsfKOgxxYWt4tYezGkn9VR/4IUqtnPFRSBvBjavI3n8sfk2t0CE1oGk4yQJSsd5x6beT1oGZt/WUvVeEP40g==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/daisyui/-/daisyui-5.7.32.tgz",
-      "version": "5.7.32"
+      "tarball": "https://registry.npmjs.org/daisyui/-/daisyui-5.8.3.tgz",
+      "version": "5.8.3"
     },
     "heroicons": {
       "dependencies": {},
@@ -280,17 +280,17 @@
     "oxlint-tsgolint": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-KjK/XLcXr1DSyonKhsuFqJRiuKqcyG9j3LJ8nkOsrLzGvodBPqzHOKauy10asLMDI0sUpvb+1sxlzff3udZvfg==",
+      "integrity": "sha512-KlIxq6cR8+O71Q9iUyFbkFat98FPfKwXMUIYXl91sdD2Cb4vBCDzviB9Yafk9OyUmYMGpqiDegn+aaGwHYCiog==",
       "optional_dependencies": {
-        "@oxlint-tsgolint/darwin-arm64": "7.0.2001",
-        "@oxlint-tsgolint/darwin-x64": "7.0.2001",
-        "@oxlint-tsgolint/linux-arm64": "7.0.2001",
-        "@oxlint-tsgolint/linux-x64": "7.0.2001",
-        "@oxlint-tsgolint/win32-arm64": "7.0.2001",
-        "@oxlint-tsgolint/win32-x64": "7.0.2001"
+        "@oxlint-tsgolint/darwin-arm64": "7.0.2009",
+        "@oxlint-tsgolint/darwin-x64": "7.0.2009",
+        "@oxlint-tsgolint/linux-arm64": "7.0.2009",
+        "@oxlint-tsgolint/linux-x64": "7.0.2009",
+        "@oxlint-tsgolint/win32-arm64": "7.0.2009",
+        "@oxlint-tsgolint/win32-x64": "7.0.2009"
       },
-      "tarball": "https://registry.npmjs.org/oxlint-tsgolint/-/oxlint-tsgolint-7.0.2001.tgz",
-      "version": "7.0.2001"
+      "tarball": "https://registry.npmjs.org/oxlint-tsgolint/-/oxlint-tsgolint-7.0.2009.tgz",
+      "version": "7.0.2009"
     },
     "sortablejs": {
       "dependencies": {},
@@ -303,18 +303,18 @@
     "tailwindcss": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==",
+      "integrity": "sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.3.tgz",
-      "version": "4.3.3"
+      "tarball": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz",
+      "version": "4.3.5"
     },
     "timepicker-ui": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-+ncFBnZYrBxk8viJ6eZv2jZ5UeMnVuxtOBecHZBxpE+zgn9zpZsStXLcYVDAvBPnECIEcQJwvZ60s6/qEt08jQ==",
+      "integrity": "sha512-VnRrmtWuEODYXIhxwArs78RYO7PqxvwHTd+Ei8+Nn+MnBMC9tTFomMvY1OhmPFCJVBMaALMRXUvttBr9AVJNcA==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/timepicker-ui/-/timepicker-ui-4.4.0.tgz",
-      "version": "4.4.0"
+      "tarball": "https://registry.npmjs.org/timepicker-ui/-/timepicker-ui-4.7.0.tgz",
+      "version": "4.7.0"
     },
     "topbar": {
       "dependencies": {},
@@ -377,10 +377,10 @@
     "undici-types": {
       "dependencies": {},
       "has_install_script": false,
-      "integrity": "sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==",
+      "integrity": "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==",
       "optional_dependencies": {},
-      "tarball": "https://registry.npmjs.org/undici-types/-/undici-types-7.18.2.tgz",
-      "version": "7.18.2"
+      "tarball": "https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz",
+      "version": "7.24.6"
     }
   },
   "policy": {
