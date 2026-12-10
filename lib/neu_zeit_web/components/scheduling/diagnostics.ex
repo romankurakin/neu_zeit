@@ -247,6 +247,7 @@ defmodule NeuZeitWeb.Scheduling.Diagnostics do
 
   defp title_for("INFEASIBLE"), do: gettext("No timetable fits the current rules")
   defp title_for("TIMEOUT"), do: gettext("Time limit reached")
+  defp title_for("OUT_OF_MEMORY"), do: gettext("Memory limit reached")
   defp title_for("BUSY"), do: gettext("Calculation in progress")
   defp title_for(_status), do: gettext("Calculation failed")
 
@@ -258,6 +259,9 @@ defmodule NeuZeitWeb.Scheduling.Diagnostics do
 
   defp advice_for("TIMEOUT"),
     do: gettext("Review time restrictions and allowed rooms, then try again.")
+
+  defp advice_for("OUT_OF_MEMORY"),
+    do: gettext("Lock more placements or simplify restrictions, then try again.")
 
   defp advice_for("BUSY"),
     do: gettext("Wait for the current calculation to finish.")

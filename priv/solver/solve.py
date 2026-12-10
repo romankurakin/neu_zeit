@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import resource
 import sys
 import tempfile
 import time
@@ -20,12 +21,41 @@ else:
         cp_model = None
 
 
+def apply_memory_limit() -> tuple[int, int] | None:
+    """Cap virtual address space from SOLVER_MAX_MEMORY_MB and return prior limits."""
+    raw = os.environ.get("SOLVER_MAX_MEMORY_MB", "").strip()
+    if not raw:
+        return None
+
+    limit_mb = int(raw)
+    if limit_mb <= 0:
+        raise ValueError("SOLVER_MAX_MEMORY_MB must be a positive integer")
+
+    if not hasattr(resource, "RLIMIT_AS"):
+        return None
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit_bytes = limit_mb * 1024 * 1024
+    if hard != resource.RLIM_INFINITY:
+        limit_bytes = min(limit_bytes, hard)
+    resource.setrlimit(resource.RLIMIT_AS, (limit_bytes, hard))
+    return (soft, hard)
+
+
+def restore_memory_limit(previous: tuple[int, int] | None) -> None:
+    """Restore a previously saved RLIMIT_AS limit so error reporting can finish."""
+    if previous is not None and hasattr(resource, "RLIMIT_AS"):
+        resource.setrlimit(resource.RLIMIT_AS, previous)
+
+
 def main() -> int:
     """Load the spec, solve it and write the JSON result."""
     started = time.monotonic()
     output_path = sys.argv[2] if len(sys.argv) > 2 else None
+    previous_limit = None
 
     try:
+        previous_limit = apply_memory_limit()
         spec = load_spec()
         result = (
             error_result(
@@ -36,8 +66,14 @@ def main() -> int:
             if cp_model is None
             else cp_sat_solve(spec, started)
         )
+    except MemoryError:
+        restore_memory_limit(previous_limit)
+        previous_limit = None
+        result = error_result("OUT_OF_MEMORY", "solver exceeded memory limit", started)
     except (KeyError, TypeError, ValueError) as error:
         result = error_result("MODEL_INVALID", f"invalid solver spec: {error}", started)
+    finally:
+        restore_memory_limit(previous_limit)
 
     write_result(result, output_path)
     return 0

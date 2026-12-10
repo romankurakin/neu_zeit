@@ -109,6 +109,36 @@ defmodule NeuZeit.Solver.OrToolsPortTest do
 
       assert log =~ "corrupt output log"
     end
+
+    test "returns OUT_OF_MEMORY when the solver exceeds a tiny memory limit" do
+      session_ids = Enum.map(1..60, &"s#{&1}")
+
+      spec = %{
+        grid: %{days_count: 6, slots_per_day: 6},
+        rooms: Enum.map(1..10, &%{id: "r#{&1}", building_id: "b1"}),
+        sessions:
+          Enum.map(session_ids, fn id ->
+            %{id: id, allowed_rooms: Enum.map(1..10, &"r#{&1}"), weeks: [1, 2, 3, 4]}
+          end),
+        fixed: %{},
+        current: %{},
+        hard: %{
+          room_groups: Enum.map(1..10, &%{room_id: "r#{&1}", session_ids: session_ids}),
+          exclusive_groups: []
+        },
+        soft: %{
+          weights: %{building: 0, gaps: 0, sequence: 0, perturbation: 0},
+          building_groups: [],
+          gap_groups: [],
+          sequence_pairs: []
+        },
+        requirements: %{all_sessions_placed: true},
+        solver: %{time_limit: 5, gap: 0.01, workers: 1}
+      }
+
+      assert {:error, %{"ok" => false, "status" => "OUT_OF_MEMORY"}} =
+               OrToolsPort.solve(spec, max_memory_mb: 1, timeout: 30_000)
+    end
   end
 
   defp write_temp_script!(source) do

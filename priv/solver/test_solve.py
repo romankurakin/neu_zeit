@@ -756,6 +756,33 @@ class SearchTests(unittest.TestCase):
             with open(output_path, encoding="utf-8") as fh:
                 self.assertEqual(json.load(fh), payload)
 
+    def test_main_reports_out_of_memory_when_memory_limit_is_exceeded(self):
+        import json
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path = os.path.join(directory, "spec.json")
+            result_path = os.path.join(directory, "result.json")
+            with open(spec_path, "w", encoding="utf-8") as fh:
+                json.dump(small_spec(), fh)
+
+            def blow_up(_spec, _started):
+                raise MemoryError("simulated allocation failure")
+
+            with (
+                patch.dict(os.environ, {"SOLVER_MAX_MEMORY_MB": "10"}),
+                patch.object(solve.sys, "argv", ["solve.py", spec_path, result_path]),
+                patch.object(solve, "cp_sat_solve", side_effect=blow_up),
+            ):
+                exit_code = solve.main()
+
+            self.assertEqual(exit_code, 0)
+            with open(result_path, encoding="utf-8") as fh:
+                result = json.load(fh)
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["status"], "OUT_OF_MEMORY")
+
 
 class EnumerationTests(unittest.TestCase):
     def test_small_models_match_exhaustive_search(self):

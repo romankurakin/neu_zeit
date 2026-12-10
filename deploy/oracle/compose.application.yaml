@@ -4,6 +4,9 @@ x-application: &application
   env_file: /opt/neu-zeit/application.env
   environment:
     PORT: "4000"
+    # RLIMIT_AS cap for the solver subprocess (covers OR-Tools virtual mappings
+    # and thread arenas while leaving headroom on a 1 GB RAM + 2 GB swap VM).
+    SOLVER_MAX_MEMORY_MB: "1536"
   logging:
     driver: local
     options:

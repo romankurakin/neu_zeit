@@ -11,6 +11,7 @@ defmodule NeuZeit.Solver.OrToolsPort do
     script_path = Keyword.get(opts, :script_path, Path.join(solver_dir, "solve.py"))
     {spec_path, result_path} = write_spec!(spec)
     timeout = Keyword.get(opts, :timeout, timeout_from_spec(spec))
+    env = solver_env(opts)
 
     args = [
       "run",
@@ -24,7 +25,7 @@ defmodule NeuZeit.Solver.OrToolsPort do
     ]
 
     try do
-      case run_command("uv", args, timeout) do
+      case run_command("uv", args, timeout, env) do
         {:timeout, output} ->
           timeout_error(timeout, output)
 
@@ -59,17 +60,33 @@ defmodule NeuZeit.Solver.OrToolsPort do
     {spec_path, result_path}
   end
 
-  defp run_command(command, args, timeout) do
+  defp solver_env(opts) do
+    case Keyword.get(opts, :max_memory_mb, Application.get_env(:neu_zeit, :solver_max_memory_mb)) do
+      nil ->
+        []
+
+      mb when is_integer(mb) and mb > 0 ->
+        [{~c"SOLVER_MAX_MEMORY_MB", Integer.to_charlist(mb)}]
+
+      other ->
+        raise ArgumentError,
+              ":max_memory_mb must be a positive integer or nil, got: #{inspect(other)}"
+    end
+  end
+
+  defp run_command(command, args, timeout, env) do
     command_path = System.find_executable(command) || raise "#{command} executable not found"
 
-    port =
-      Port.open({:spawn_executable, command_path}, [
+    port_opts =
+      [
         :binary,
         :exit_status,
         :stderr_to_stdout,
         :use_stdio,
         args: args
-      ])
+      ] ++ if(env == [], do: [], else: [env: env])
+
+    port = Port.open({:spawn_executable, command_path}, port_opts)
 
     collect_output(port, [], deadline(timeout))
   end

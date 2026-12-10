@@ -99,6 +99,9 @@ defmodule NeuZeitWeb.UI.Errors do
   defp solver_message("TIMEOUT", _detail),
     do: gettext("Time limit reached. A complete timetable was not found.")
 
+  defp solver_message("OUT_OF_MEMORY", _detail),
+    do: gettext("Memory limit reached. A complete timetable was not found.")
+
   defp solver_message("BUSY", _detail),
     do: gettext("Another solve is already running. Try again once it finishes.")
 
@@ -110,8 +113,11 @@ defmodule NeuZeitWeb.UI.Errors do
   @doc "Localize structured diagnostics without changing the API's language-independent fields."
   def entry_message(%{type: "solver_" <> _, solver_status: status}) do
     case String.upcase(to_string(status)) do
-      known when known in ["INFEASIBLE", "TIMEOUT", "BUSY"] -> solver_message(known, nil)
-      _ -> gettext("Calculation could not finish. Try again.")
+      known when known in ["INFEASIBLE", "TIMEOUT", "OUT_OF_MEMORY", "BUSY"] ->
+        solver_message(known, nil)
+
+      _ ->
+        gettext("Calculation could not finish. Try again.")
     end
   end
 

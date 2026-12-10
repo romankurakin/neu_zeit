@@ -44,7 +44,7 @@ msgid "All teachers"
 msgstr "All teachers"
 
 #: lib/neu_zeit_web/components/scheduling/diagnostics.ex:235
-#: lib/neu_zeit_web/components/ui/errors.ex:320
+#: lib/neu_zeit_web/components/ui/errors.ex:326
 #: lib/neu_zeit_web/live/course_live/show.ex:297
 #: lib/neu_zeit_web/live/course_live/show.ex:323
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:210
@@ -54,7 +54,7 @@ msgstr "All teachers"
 msgid "Allowed rooms"
 msgstr "Allowed rooms"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:103
+#: lib/neu_zeit_web/components/ui/errors.ex:106
 #, elixir-autogen, elixir-format
 msgid "Another solve is already running. Try again once it finishes."
 msgstr "Another solve is already running. Try again once it finishes."
@@ -75,7 +75,7 @@ msgstr "Available"
 msgid "Blocked"
 msgstr "Blocked"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:313
+#: lib/neu_zeit_web/components/ui/errors.ex:319
 #: lib/neu_zeit_web/live/room_live/index.ex:268
 #: lib/neu_zeit_web/live/room_live/index.ex:300
 #: lib/neu_zeit_web/live/room_live/index.ex:336
@@ -129,7 +129,7 @@ msgstr "Cancel"
 msgid "Close navigation"
 msgstr "Close navigation"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:305
+#: lib/neu_zeit_web/components/ui/errors.ex:311
 #, elixir-autogen, elixir-format
 msgid "Code"
 msgstr "Code"
@@ -149,7 +149,7 @@ msgstr "Conflict"
 msgid "Conflicts"
 msgstr "Conflicts"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:309
+#: lib/neu_zeit_web/components/ui/errors.ex:315
 #: lib/neu_zeit_web/live/plan_live/reports.ex:113
 #: lib/neu_zeit_web/live/session_live/index.ex:172
 #: lib/neu_zeit_web/live/session_live/index.ex:290
@@ -275,14 +275,14 @@ msgstr "Full name"
 msgid "Info"
 msgstr "Info"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:341
+#: lib/neu_zeit_web/components/ui/errors.ex:347
 #: storybook/components/table.story.exs:14
 #, elixir-autogen, elixir-format
 msgid "Kind"
 msgstr "Kind"
 
 #: lib/neu_zeit_web/components/layouts.ex:250
-#: lib/neu_zeit_web/components/ui/errors.ex:343
+#: lib/neu_zeit_web/components/ui/errors.ex:349
 #: lib/neu_zeit_web/live/course_live/show.ex:358
 #: lib/neu_zeit_web/live/course_live/show.ex:382
 #, elixir-autogen, elixir-format
@@ -299,15 +299,15 @@ msgstr "Language subgroup"
 msgid "Last"
 msgstr "Last"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:332
+#: lib/neu_zeit_web/components/ui/errors.ex:338
 #: lib/neu_zeit_web/live/term_live/index.ex:204
 #: lib/neu_zeit_web/live/term_live/settings.ex:189
 #, elixir-autogen, elixir-format
 msgid "Last day"
 msgstr "Last day"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:301
-#: lib/neu_zeit_web/components/ui/errors.ex:303
+#: lib/neu_zeit_web/components/ui/errors.ex:307
+#: lib/neu_zeit_web/components/ui/errors.ex:309
 #: lib/neu_zeit_web/live/account_live/show.ex:91
 #: lib/neu_zeit_web/live/people_live/index.ex:251
 #: lib/neu_zeit_web/live/people_live/index.ex:295
@@ -432,7 +432,7 @@ msgid "Review"
 msgstr "Review"
 
 #: lib/neu_zeit_web/components/scheduling/session_card.ex:75
-#: lib/neu_zeit_web/components/ui/errors.ex:315
+#: lib/neu_zeit_web/components/ui/errors.ex:321
 #: lib/neu_zeit_web/live/calendar_live/index.ex:691
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:358
 #: lib/neu_zeit_web/live/plan_live/reports.ex:72
@@ -494,7 +494,7 @@ msgstr "Saved %{name}."
 msgid "Selected"
 msgstr "Selected"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:308
+#: lib/neu_zeit_web/components/ui/errors.ex:314
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:299
 #: lib/neu_zeit_web/live/exception_live/index.ex:201
 #: lib/neu_zeit_web/live/plan_live/compare.ex:207
@@ -524,7 +524,7 @@ msgid "Starts"
 msgstr "Starts"
 
 #: lib/neu_zeit_web/components/scheduling/check_results.ex:26
-#: lib/neu_zeit_web/components/ui/errors.ex:342
+#: lib/neu_zeit_web/components/ui/errors.ex:348
 #: lib/neu_zeit_web/live/exception_live/index.ex:222
 #: lib/neu_zeit_web/live/plan_live/index.ex:212
 #: lib/neu_zeit_web/live/plan_live/reports.ex:140
@@ -535,7 +535,7 @@ msgid "Status"
 msgstr "Status"
 
 #: lib/neu_zeit_web/components/scheduling/session_card.ex:70
-#: lib/neu_zeit_web/components/ui/errors.ex:311
+#: lib/neu_zeit_web/components/ui/errors.ex:317
 #: lib/neu_zeit_web/live/calendar_live/index.ex:672
 #: lib/neu_zeit_web/live/session_live/index.ex:182
 #: lib/neu_zeit_web/live/session_live/index.ex:299
@@ -556,14 +556,14 @@ msgstr "Teacher"
 msgid "Teaching calendar"
 msgstr "Teaching calendar"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:322
-#: lib/neu_zeit_web/components/ui/errors.ex:334
+#: lib/neu_zeit_web/components/ui/errors.ex:328
+#: lib/neu_zeit_web/components/ui/errors.ex:340
 #: lib/neu_zeit_web/live/calendar_live/index.ex:695
 #, elixir-autogen, elixir-format
 msgid "Teaching weeks"
 msgstr "Teaching weeks"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:306
+#: lib/neu_zeit_web/components/ui/errors.ex:312
 #: lib/neu_zeit_web/live/term_live/index.ex:160
 #: lib/neu_zeit_web/nav.ex:34
 #, elixir-autogen, elixir-format
@@ -579,12 +579,12 @@ msgstr "Term"
 msgid "Terms"
 msgstr "Terms"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:289
+#: lib/neu_zeit_web/components/ui/errors.ex:295
 #, elixir-autogen, elixir-format
 msgid "The change could not be saved."
 msgstr "The change could not be saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:304
+#: lib/neu_zeit_web/components/ui/errors.ex:310
 #: lib/neu_zeit_web/live/course_live/index.ex:162
 #: lib/neu_zeit_web/live/course_live/index.ex:220
 #: lib/neu_zeit_web/live/course_live/show.ex:361
@@ -727,7 +727,7 @@ msgstr "%{name} is now unrestricted."
 msgid "%{name} is still assigned to a session."
 msgstr "%{name} is still assigned to a session."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:337
+#: lib/neu_zeit_web/components/ui/errors.ex:343
 #: lib/neu_zeit_web/live/availability_live/index.ex:19
 #: lib/neu_zeit_web/live/availability_live/index.ex:107
 #: lib/neu_zeit_web/live/plan_live/run_status.ex:204
@@ -882,7 +882,7 @@ msgstr "New draft"
 msgid "No plans yet"
 msgstr "No plans yet"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:307
+#: lib/neu_zeit_web/components/ui/errors.ex:313
 #: lib/neu_zeit_web/live/calendar_live/index.ex:465
 #: lib/neu_zeit_web/live/plan_live/index.ex:195
 #: lib/neu_zeit_web/live/term_live/show.ex:169
@@ -1048,7 +1048,7 @@ msgid "Nothing scheduled"
 msgstr "Nothing scheduled"
 
 #: lib/neu_zeit_web/live/account_live/show.ex:92
-#: lib/neu_zeit_web/live/administrator_live/index.ex:139
+#: lib/neu_zeit_web/live/administrator_live/index.ex:141
 #: lib/neu_zeit_web/live/calendar_live/index.ex:876
 #: lib/neu_zeit_web/live/exception_live/index.ex:151
 #, elixir-autogen, elixir-format
@@ -1079,7 +1079,7 @@ msgstr "Choose a room"
 msgid "Choose a session"
 msgstr "Choose a session"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:335
+#: lib/neu_zeit_web/components/ui/errors.ex:341
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:316
 #: lib/neu_zeit_web/live/exception_live/index.ex:204
 #, elixir-autogen, elixir-format
@@ -1097,7 +1097,7 @@ msgstr "In force"
 msgid "Moved"
 msgstr "Moved"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:336
+#: lib/neu_zeit_web/components/ui/errors.ex:342
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:335
 #, elixir-autogen, elixir-format
 msgid "New date"
@@ -1115,7 +1115,7 @@ msgstr "No one-off changes"
 msgid "One-off changes"
 msgstr "One-off changes"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:339
+#: lib/neu_zeit_web/components/ui/errors.ex:345
 #: lib/neu_zeit_web/live/calendar_live/index.ex:716
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:378
 #: lib/neu_zeit_web/live/exception_live/index.ex:220
@@ -1165,8 +1165,8 @@ msgid "Edit room"
 msgstr "Edit room"
 
 #: lib/neu_zeit_web/components/ui/transfer_list.ex:62
-#: lib/neu_zeit_web/live/administrator_live/index.ex:150
-#: lib/neu_zeit_web/live/administrator_live/index.ex:184
+#: lib/neu_zeit_web/live/administrator_live/index.ex:152
+#: lib/neu_zeit_web/live/administrator_live/index.ex:188
 #: lib/neu_zeit_web/live/course_live/show.ex:410
 #: lib/neu_zeit_web/live/term_live/settings.ex:264
 #, elixir-autogen, elixir-format
@@ -1179,7 +1179,7 @@ msgid "Rename plan"
 msgstr "Rename plan"
 
 #: lib/neu_zeit_web/components/ui/transfer_list.ex:62
-#: lib/neu_zeit_web/live/administrator_live/index.ex:171
+#: lib/neu_zeit_web/live/administrator_live/index.ex:175
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr "Add"
@@ -1227,7 +1227,7 @@ msgstr "Check constraints"
 msgid "Create a draft to edit this plan."
 msgstr "Create a draft to edit this plan."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:329
+#: lib/neu_zeit_web/components/ui/errors.ex:335
 #: lib/neu_zeit_web/live/plan_live/board_editor.ex:304
 #, elixir-autogen, elixir-format
 msgid "Day"
@@ -1327,7 +1327,7 @@ msgstr "Session pages"
 msgid "Show more (%{count} remaining)"
 msgstr "Show more (%{count} remaining)"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:330
+#: lib/neu_zeit_web/components/ui/errors.ex:336
 #: lib/neu_zeit_web/live/calendar_live/index.ex:682
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:346
 #: lib/neu_zeit_web/live/plan_live/board_editor.ex:318
@@ -1352,7 +1352,7 @@ msgstr "Unplaced in %{plan}"
 msgid "View"
 msgstr "View"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:119
+#: lib/neu_zeit_web/components/ui/errors.ex:125
 #, elixir-autogen, elixir-format
 msgid "%{term} / %{other_term}: %{resource} is already booked on %{date}, %{time}. %{course}, %{teacher}, %{room}."
 msgstr "%{term} / %{other_term}: %{resource} is already booked on %{date}, %{time}. %{course}, %{teacher}, %{room}."
@@ -1398,7 +1398,7 @@ msgid_plural "%{count} possible start times with a free room."
 msgstr[0] "%{count} possible start time with a free room."
 msgstr[1] "%{count} possible start times with a free room."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:225
+#: lib/neu_zeit_web/components/ui/errors.ex:231
 #, elixir-autogen, elixir-format
 msgid "%{count} rule violation must be resolved first."
 msgid_plural "%{count} rule violations must be resolved first."
@@ -1467,7 +1467,7 @@ msgstr "All sessions have been scheduled. Review the timetable before publishing
 msgid "Any time is allowed."
 msgstr "Any time is allowed."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:340
+#: lib/neu_zeit_web/components/ui/errors.ex:346
 #: lib/neu_zeit_web/live/calendar_live/index.ex:718
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:382
 #: lib/neu_zeit_web/live/exception_live/index.ex:221
@@ -1486,12 +1486,12 @@ msgstr "Availability is entered for every teacher."
 msgid "By group"
 msgstr "By group"
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:251
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:252
 #, elixir-autogen, elixir-format
 msgid "Calculation failed"
 msgstr "Calculation failed"
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:250
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:251
 #, elixir-autogen, elixir-format
 msgid "Calculation in progress"
 msgstr "Calculation in progress"
@@ -1526,7 +1526,7 @@ msgstr "Check group membership"
 msgid "Check these group names: %{names}"
 msgstr "Check these group names: %{names}"
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:255
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:256
 #, elixir-autogen, elixir-format
 msgid "Check whether locked placements, allowed rooms and time restrictions match your requirements."
 msgstr "Check whether locked placements, allowed rooms and time restrictions match your requirements."
@@ -1590,7 +1590,7 @@ msgstr "Group names"
 #: lib/neu_zeit_web/components/scheduling/diagnostics.ex:55
 #: lib/neu_zeit_web/components/scheduling/diagnostics.ex:240
 #: lib/neu_zeit_web/components/scheduling/session_card.ex:72
-#: lib/neu_zeit_web/components/ui/errors.ex:312
+#: lib/neu_zeit_web/components/ui/errors.ex:318
 #: lib/neu_zeit_web/live/calendar_live/index.ex:477
 #: lib/neu_zeit_web/live/calendar_live/index.ex:674
 #: lib/neu_zeit_web/live/people_live/index.ex:226
@@ -1694,7 +1694,7 @@ msgstr "Placement rules"
 msgid "Possible group overlaps"
 msgstr "Possible group overlaps"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:327
+#: lib/neu_zeit_web/components/ui/errors.ex:333
 #: lib/neu_zeit_web/live/plan_live/reports.ex:50
 #, elixir-autogen, elixir-format
 msgid "Related blocks"
@@ -1715,7 +1715,7 @@ msgstr "Resolve rule violations on the Checks tab before generating the timetabl
 msgid "Revert change"
 msgstr "Revert change"
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:260
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:261
 #, elixir-autogen, elixir-format
 msgid "Review time restrictions and allowed rooms, then try again."
 msgstr "Review time restrictions and allowed rooms, then try again."
@@ -1774,7 +1774,7 @@ msgstr "Teacher names"
 msgid "Teaching hours"
 msgstr "Teaching hours"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:310
+#: lib/neu_zeit_web/components/ui/errors.ex:316
 #: lib/neu_zeit_web/live/course_live/show.ex:314
 #: lib/neu_zeit_web/live/workload_live/import_component.ex:132
 #: lib/neu_zeit_web/live/workload_live/index.ex:403
@@ -1827,7 +1827,7 @@ msgstr "Time limit reached"
 msgid "Time limit reached. A complete timetable was not found."
 msgstr "Time limit reached. A complete timetable was not found."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:321
+#: lib/neu_zeit_web/components/ui/errors.ex:327
 #: lib/neu_zeit_web/live/session_live/index.ex:203
 #: lib/neu_zeit_web/live/session_live/index.ex:316
 #: lib/neu_zeit_web/live/slot_profile_live/index.ex:246
@@ -1865,33 +1865,33 @@ msgstr "Weekly sessions: %{full}. Selected weeks only: %{partial}."
 msgid "stays fixed during calculation"
 msgstr "stays fixed during calculation"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:178
+#: lib/neu_zeit_web/components/ui/errors.ex:184
 #, elixir-autogen, elixir-format
 msgid "A group and subgroup have sessions at the same time. Check whether they share students."
 msgstr "A group and subgroup have sessions at the same time. Check whether they share students."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:168
+#: lib/neu_zeit_web/components/ui/errors.ex:174
 #, elixir-autogen, elixir-format
 msgid "Another session uses this room at the same time."
 msgstr "Another session uses this room at the same time."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:183
+#: lib/neu_zeit_web/components/ui/errors.ex:189
 #, elixir-autogen, elixir-format
 msgid "Choose a date within the term."
 msgstr "Choose a date within the term."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:156
+#: lib/neu_zeit_web/components/ui/errors.ex:162
 #, elixir-autogen, elixir-format
 msgid "Choose a room allowed for this teaching type."
 msgstr "Choose a room allowed for this teaching type."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:159
+#: lib/neu_zeit_web/components/ui/errors.ex:165
 #, elixir-autogen, elixir-format
 msgid "Choose a start time allowed by the session's time profile."
 msgstr "Choose a start time allowed by the session's time profile."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:144
-#: lib/neu_zeit_web/components/ui/errors.ex:186
+#: lib/neu_zeit_web/components/ui/errors.ex:150
+#: lib/neu_zeit_web/components/ui/errors.ex:192
 #, elixir-autogen, elixir-format
 msgid "Choose a teaching day and a time that fits the full session."
 msgstr "Choose a teaching day and a time that fits the full session."
@@ -1907,12 +1907,12 @@ msgstr "Group booked in another term"
 msgid "No group assigned"
 msgstr "No group assigned"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:150
+#: lib/neu_zeit_web/components/ui/errors.ex:156
 #, elixir-autogen, elixir-format
 msgid "Placement duration must match the session duration."
 msgstr "Placement duration must match the session duration."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:147
+#: lib/neu_zeit_web/components/ui/errors.ex:153
 #, elixir-autogen, elixir-format
 msgid "Placement weeks must match the session's teaching weeks."
 msgstr "Placement weeks must match the session's teaching weeks."
@@ -1924,37 +1924,37 @@ msgid_plural "Teacher available in %{count} time slots"
 msgstr[0] "Teacher available in %{count} time slot"
 msgstr[1] "Teacher available in %{count} time slots"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:174
+#: lib/neu_zeit_web/components/ui/errors.ex:180
 #, elixir-autogen, elixir-format
 msgid "The group has another session at the same time."
 msgstr "The group has another session at the same time."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:171
+#: lib/neu_zeit_web/components/ui/errors.ex:177
 #, elixir-autogen, elixir-format
 msgid "The teacher has another session at the same time."
 msgstr "The teacher has another session at the same time."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:162
+#: lib/neu_zeit_web/components/ui/errors.ex:168
 #, elixir-autogen, elixir-format
 msgid "The teacher is not available for the full session at this time."
 msgstr "The teacher is not available for the full session at this time."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:192
+#: lib/neu_zeit_web/components/ui/errors.ex:198
 #, elixir-autogen, elixir-format
 msgid "This change no longer matches a scheduled session. Review it before publishing."
 msgstr "This change no longer matches a scheduled session. Review it before publishing."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:189
+#: lib/neu_zeit_web/components/ui/errors.ex:195
 #, elixir-autogen, elixir-format
 msgid "This date is marked as non-teaching. Choose another date."
 msgstr "This date is marked as non-teaching. Choose another date."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:165
+#: lib/neu_zeit_web/components/ui/errors.ex:171
 #, elixir-autogen, elixir-format
 msgid "This session is scheduled more than once. Remove the duplicate placement."
 msgstr "This session is scheduled more than once. Remove the duplicate placement."
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:263
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:267
 #, elixir-autogen, elixir-format
 msgid "Wait for the current calculation to finish."
 msgstr "Wait for the current calculation to finish."
@@ -2058,39 +2058,39 @@ msgstr "%{name} is used by a teaching type or a scheduled session."
 msgid "Allowed for"
 msgstr "Allowed for"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:338
+#: lib/neu_zeit_web/components/ui/errors.ex:344
 #, elixir-autogen, elixir-format
 msgid "Allowed start times"
 msgstr "Allowed start times"
 
-#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:266
-#: lib/neu_zeit_web/components/ui/errors.ex:107
-#: lib/neu_zeit_web/components/ui/errors.ex:114
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:270
+#: lib/neu_zeit_web/components/ui/errors.ex:110
+#: lib/neu_zeit_web/components/ui/errors.ex:120
 #, elixir-autogen, elixir-format
 msgid "Calculation could not finish. Try again."
 msgstr "Calculation could not finish. Try again."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:210
+#: lib/neu_zeit_web/components/ui/errors.ex:216
 #, elixir-autogen, elixir-format
 msgid "Calculation moved a locked session. The result was not saved."
 msgstr "Calculation moved a locked session. The result was not saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:202
+#: lib/neu_zeit_web/components/ui/errors.ex:208
 #, elixir-autogen, elixir-format
 msgid "Calculation returned a timetable for a different set of sessions. The result was not saved."
 msgstr "Calculation returned a timetable for a different set of sessions. The result was not saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:195
+#: lib/neu_zeit_web/components/ui/errors.ex:201
 #, elixir-autogen, elixir-format
 msgid "Calculation returned an incomplete timetable. The result was not saved."
 msgstr "Calculation returned an incomplete timetable. The result was not saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:198
+#: lib/neu_zeit_web/components/ui/errors.ex:204
 #, elixir-autogen, elixir-format
 msgid "Calculation returned invalid data. The result was not saved."
 msgstr "Calculation returned invalid data. The result was not saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:207
+#: lib/neu_zeit_web/components/ui/errors.ex:213
 #, elixir-autogen, elixir-format
 msgid "Calculation used a room that no longer exists. The result was not saved."
 msgstr "Calculation used a room that no longer exists. The result was not saved."
@@ -2115,14 +2115,14 @@ msgstr "Day %{day}, time slot %{slot}"
 msgid "Delete translation"
 msgstr "Delete translation"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:323
+#: lib/neu_zeit_web/components/ui/errors.ex:329
 #: lib/neu_zeit_web/live/workload_live/import_component.ex:136
 #, elixir-autogen, elixir-format
 msgid "Duration"
 msgstr "Duration"
 
 #: lib/neu_zeit_web/components/scheduling/session_card.ex:49
-#: lib/neu_zeit_web/components/ui/errors.ex:328
+#: lib/neu_zeit_web/components/ui/errors.ex:334
 #, elixir-autogen, elixir-format
 msgid "Locked"
 msgstr "Locked"
@@ -2158,7 +2158,7 @@ msgid "The page could not be updated"
 msgstr "The page could not be updated"
 
 #: lib/neu_zeit_web/components/ui/errors.ex:39
-#: lib/neu_zeit_web/components/ui/errors.ex:212
+#: lib/neu_zeit_web/components/ui/errors.ex:218
 #, elixir-autogen, elixir-format
 msgid "This record no longer exists."
 msgstr "This record no longer exists."
@@ -2179,7 +2179,7 @@ msgid "Translated title"
 msgstr "Translated title"
 
 #: lib/neu_zeit_web/components/scheduling/check_results.ex:33
-#: lib/neu_zeit_web/components/ui/errors.ex:344
+#: lib/neu_zeit_web/components/ui/errors.ex:350
 #, elixir-autogen, elixir-format
 msgid "Value"
 msgstr "Value"
@@ -2209,7 +2209,7 @@ msgstr "Rooms to review"
 msgid "Choose a building"
 msgstr "Choose a building"
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:170
+#: lib/neu_zeit_web/live/administrator_live/index.ex:174
 #: lib/neu_zeit_web/live/course_live/show.ex:340
 #, elixir-autogen, elixir-format
 msgid "Adding"
@@ -2481,7 +2481,7 @@ msgstr "No group overlaps flagged."
 msgid "Non-teaching date"
 msgstr "Non-teaching date"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:333
+#: lib/neu_zeit_web/components/ui/errors.ex:339
 #: lib/neu_zeit_web/live/term_live/index.ex:168
 #: lib/neu_zeit_web/live/term_live/settings.ex:308
 #, elixir-autogen, elixir-format
@@ -2493,7 +2493,7 @@ msgstr "Non-teaching dates"
 msgid "Planned hours"
 msgstr "Planned hours"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:324
+#: lib/neu_zeit_web/components/ui/errors.ex:330
 #: lib/neu_zeit_web/live/plan_live/reports.ex:119
 #: lib/neu_zeit_web/live/workload_live/index.ex:333
 #: lib/neu_zeit_web/live/workload_live/index.ex:347
@@ -2653,7 +2653,7 @@ msgstr "Academic hours (%{minutes} min)"
 msgid "Academic hours per semester (%{minutes} min)"
 msgstr "Academic hours per semester (%{minutes} min)"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:300
+#: lib/neu_zeit_web/components/ui/errors.ex:306
 #: lib/neu_zeit_web/live/term_live/settings.ex:278
 #, elixir-autogen, elixir-format
 msgid "Minutes per academic hour"
@@ -2750,7 +2750,7 @@ msgstr "Keep the assigned teacher"
 msgid "Replace teacher"
 msgstr "Replace teacher"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:314
+#: lib/neu_zeit_web/components/ui/errors.ex:320
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:369
 #: lib/neu_zeit_web/live/exception_live/index.ex:217
 #, elixir-autogen, elixir-format
@@ -2816,7 +2816,7 @@ msgstr "Teaching type deleted."
 msgid "Teaching type saved."
 msgstr "Teaching type saved."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:302
+#: lib/neu_zeit_web/components/ui/errors.ex:308
 #, elixir-autogen, elixir-format
 msgid "Translations"
 msgstr "Translations"
@@ -2836,7 +2836,7 @@ msgstr "Academic hour: %{minutes} minutes"
 msgid "Add time slot"
 msgstr "Add time slot"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:299
+#: lib/neu_zeit_web/components/ui/errors.ex:305
 #: lib/neu_zeit_web/live/settings_live/index.ex:91
 #, elixir-autogen, elixir-format
 msgid "Available languages"
@@ -2847,13 +2847,13 @@ msgstr "Available languages"
 msgid "Change for this term"
 msgstr "Change for this term"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:297
+#: lib/neu_zeit_web/components/ui/errors.ex:303
 #: lib/neu_zeit_web/live/term_live/settings.ex:196
 #, elixir-autogen, elixir-format
 msgid "Days and times"
 msgstr "Days and times"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:298
+#: lib/neu_zeit_web/components/ui/errors.ex:304
 #: lib/neu_zeit_web/live/settings_live/index.ex:110
 #, elixir-autogen, elixir-format
 msgid "Default language"
@@ -2988,7 +2988,7 @@ msgstr "Minutes"
 msgid "Enter time as HH:MM."
 msgstr "Enter time as HH:MM."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:331
+#: lib/neu_zeit_web/components/ui/errors.ex:337
 #: lib/neu_zeit_web/live/term_live/index.ex:202
 #: lib/neu_zeit_web/live/term_live/settings.ex:187
 #, elixir-autogen, elixir-format
@@ -3030,7 +3030,7 @@ msgstr "Hours above the requirement: %{hours}."
 msgid "Hours below the requirement: %{hours}."
 msgstr "Hours below the requirement: %{hours}."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:325
+#: lib/neu_zeit_web/components/ui/errors.ex:331
 #: lib/neu_zeit_web/live/workload_live/index.ex:474
 #, elixir-autogen, elixir-format
 msgid "Number of sessions"
@@ -3057,7 +3057,7 @@ msgstr "Session duration"
 msgid "Weeks selected during calculation"
 msgstr "Weeks selected during calculation"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:326
+#: lib/neu_zeit_web/components/ui/errors.ex:332
 #: lib/neu_zeit_web/live/workload_live/index.ex:486
 #, elixir-autogen, elixir-format
 msgid "Alternating weeks"
@@ -3081,7 +3081,7 @@ msgstr "Any available room"
 msgid "Change date, time or format"
 msgstr "Change date, time or format"
 
-#: lib/neu_zeit_web/components/ui/errors.ex:318
+#: lib/neu_zeit_web/components/ui/errors.ex:324
 #: lib/neu_zeit_web/live/calendar_live/index.ex:693
 #: lib/neu_zeit_web/live/exception_live/form_component.ex:325
 #: lib/neu_zeit_web/live/session_live/index.ex:296
@@ -3135,7 +3135,7 @@ msgstr "In-person sessions need an available room. Add rooms or review the room 
 msgid "No room issues found."
 msgstr "No room issues found."
 
-#: lib/neu_zeit_web/components/ui/errors.ex:153
+#: lib/neu_zeit_web/components/ui/errors.ex:159
 #, elixir-autogen, elixir-format
 msgid "Online sessions do not use a room."
 msgstr "Online sessions do not use a room."
@@ -4022,8 +4022,8 @@ msgid "Measure"
 msgstr "Measure"
 
 #: lib/neu_zeit_web/controllers/sign_in_controller.ex:19
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:47
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:94
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:54
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:101
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:7
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:45
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:60
@@ -4089,7 +4089,7 @@ msgid "Back to sign-in"
 msgstr "Back to sign-in"
 
 #: lib/neu_zeit_web/controllers/sign_in_html.ex:32
-#: lib/neu_zeit_web/live/administrator_live/index.ex:132
+#: lib/neu_zeit_web/live/administrator_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "Email"
@@ -4130,7 +4130,7 @@ msgid "Passkey deleted. It no longer signs in."
 msgstr "Passkey deleted. It no longer signs in."
 
 #: lib/neu_zeit_web/live/account_live/show.ex:76
-#: lib/neu_zeit_web/live/administrator_live/index.ex:138
+#: lib/neu_zeit_web/live/administrator_live/index.ex:140
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
 msgstr "Passkeys"
@@ -4165,7 +4165,7 @@ msgstr "The passkey was not added. Try again."
 msgid "This device already holds a passkey for this account."
 msgstr "This device already holds a passkey for this account."
 
-#: lib/neu_zeit_web/controllers/sign_in_controller.ex:84
+#: lib/neu_zeit_web/controllers/sign_in_controller.ex:91
 #, elixir-autogen, elixir-format
 msgid "This passkey did not sign you in. Try again, or ask for a link by email."
 msgstr "This passkey did not sign you in. Try again, or ask for a link by email."
@@ -4191,44 +4191,44 @@ msgctxt "button"
 msgid "Sign in"
 msgstr "Sign in"
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:71
+#: lib/neu_zeit_web/live/administrator_live/index.ex:73
 #, elixir-autogen, elixir-format
 msgid "%{email} can no longer sign in."
 msgstr "%{email} can no longer sign in."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:31
+#: lib/neu_zeit_web/live/administrator_live/index.ex:32
 #, elixir-autogen, elixir-format
 msgid "%{email} may now sign in: a sign-in link comes on request from the sign-in page."
 msgstr "%{email} may now sign in: a sign-in link comes on request from the sign-in page."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:179
+#: lib/neu_zeit_web/live/administrator_live/index.ex:183
 #, elixir-autogen, elixir-format
 msgid "%{email} stops signing in at once; its passkeys and sign-ins are deleted. This cannot be undone."
 msgstr "%{email} stops signing in at once; its passkeys and sign-ins are deleted. This cannot be undone."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:102
+#: lib/neu_zeit_web/live/administrator_live/index.ex:104
 #, elixir-autogen, elixir-format
 msgid "ADMIN_EMAIL on the server names this address."
 msgstr "ADMIN_EMAIL on the server names this address."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:165
+#: lib/neu_zeit_web/live/administrator_live/index.ex:169
 #, elixir-autogen, elixir-format
 msgid "Address of a new administrator"
 msgstr "Address of a new administrator"
 
 #: lib/neu_zeit_web/live/administrator_live/index.ex:16
-#: lib/neu_zeit_web/live/administrator_live/index.ex:119
+#: lib/neu_zeit_web/live/administrator_live/index.ex:121
 #: lib/neu_zeit_web/nav.ex:27
 #, elixir-autogen, elixir-format
 msgid "Administrators"
 msgstr "Administrators"
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:122
+#: lib/neu_zeit_web/live/administrator_live/index.ex:124
 #, elixir-autogen, elixir-format
 msgid "Every administrator may change all data. An added address signs in with a link that its owner asks for on the sign-in page."
 msgstr "Every administrator may change all data. An added address signs in with a link that its owner asks for on the sign-in page."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:177
+#: lib/neu_zeit_web/live/administrator_live/index.ex:181
 #, elixir-autogen, elixir-format
 msgid "Remove %{email}?"
 msgstr "Remove %{email}?"
@@ -4243,7 +4243,7 @@ msgstr "Sign in again"
 msgid "Sign in again to add a passkey, then try once more."
 msgstr "Sign in again to add a passkey, then try once more."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:92
+#: lib/neu_zeit_web/live/administrator_live/index.ex:94
 #, elixir-autogen, elixir-format
 msgid "Sign in again to change administrators."
 msgstr "Sign in again to change administrators."
@@ -4258,7 +4258,7 @@ msgstr "Sign in again to change passkeys."
 msgid "Sign in again to confirm a change to administrators or passkeys."
 msgstr "Sign in again to confirm a change to administrators or passkeys."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:75
+#: lib/neu_zeit_web/live/administrator_live/index.ex:77
 #, elixir-autogen, elixir-format
 msgid "This administrator stays."
 msgstr "This administrator stays."
@@ -4268,12 +4268,27 @@ msgstr "This administrator stays."
 msgid "To change anything here, sign in again: the last sign-in was over %{minutes} minutes ago."
 msgstr "To change anything here, sign in again: the last sign-in was over %{minutes} minutes ago."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:99
+#: lib/neu_zeit_web/live/administrator_live/index.ex:101
 #, elixir-autogen, elixir-format
 msgid "You cannot remove your own account."
 msgstr "You cannot remove your own account."
 
-#: lib/neu_zeit_web/live/administrator_live/index.ex:135
+#: lib/neu_zeit_web/live/administrator_live/index.ex:137
 #, elixir-autogen, elixir-format
 msgid "you"
 msgstr "you"
+
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:264
+#, elixir-autogen, elixir-format
+msgid "Lock more placements or simplify restrictions, then try again."
+msgstr "Lock more placements or simplify restrictions, then try again."
+
+#: lib/neu_zeit_web/components/scheduling/diagnostics.ex:250
+#, elixir-autogen, elixir-format
+msgid "Memory limit reached"
+msgstr "Memory limit reached"
+
+#: lib/neu_zeit_web/components/ui/errors.ex:103
+#, elixir-autogen, elixir-format
+msgid "Memory limit reached. A complete timetable was not found."
+msgstr "Memory limit reached. A complete timetable was not found."

@@ -17,6 +17,7 @@ x-application: &application
     SMTP_USERNAME: ${SMTP_USERNAME:-}
     SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     MAIL_FROM: ${MAIL_FROM:-}
+    SOLVER_MAX_MEMORY_MB: ${SOLVER_MAX_MEMORY_MB:-}
     PORT: "4000"
   depends_on:
     database:

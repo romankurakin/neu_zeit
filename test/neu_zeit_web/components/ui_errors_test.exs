@@ -25,6 +25,20 @@ defmodule NeuZeitWeb.UI.ErrorsTest do
                Errors.classify(%{"status" => "INFEASIBLE", "error" => "no solution"})
 
       assert message =~ "locked placements"
+
+      assert {:solver, "OUT_OF_MEMORY", oom_message} =
+               Errors.classify(%{
+                 "status" => "OUT_OF_MEMORY",
+                 "error" => "solver exceeded memory limit"
+               })
+
+      assert oom_message == "Memory limit reached. A complete timetable was not found."
+
+      assert Errors.entry_message(%{
+               type: "solver_out_of_memory",
+               solver_status: "OUT_OF_MEMORY",
+               message: "solver exceeded memory limit"
+             }) == "Memory limit reached. A complete timetable was not found."
     end
 
     test "keeps unexpected error details in the log, not in the notice" do
