@@ -24,16 +24,7 @@ defmodule NeuZeit.Planning do
       plan: plan,
       placements: placements,
       unplaced: unplaced,
-      checks:
-        Hard.check_placements(placements) ++
-          NeuZeit.Planning.SharedResources.errors(
-            plan.term,
-            placements,
-            if(plan.status == "active",
-              do: NeuZeit.Planning.Exceptions.active_exceptions(plan.term_id, nil),
-              else: []
-            )
-          ),
+      checks: hard_checks(plan, plan.term, placements),
       advisories: Advisory.check_placements(placements)
     }
   end
@@ -55,15 +46,18 @@ defmodule NeuZeit.Planning do
       )
 
     term = Repo.get!(Term, plan.term_id)
+    hard_checks(plan, term, plan.placements)
+  end
 
+  defp hard_checks(plan, term, placements) do
     exceptions =
       if plan.status == "active",
         do: NeuZeit.Planning.Exceptions.active_exceptions(term.id, nil),
         else: []
 
-    Hard.check_placements(plan.placements) ++
-      NeuZeit.Constraints.AutomaticWeeks.errors(term, plan.placements) ++
-      NeuZeit.Planning.SharedResources.errors(term, plan.placements, exceptions)
+    Hard.check_placements(placements) ++
+      NeuZeit.Constraints.AutomaticWeeks.errors(term, placements) ++
+      NeuZeit.Planning.SharedResources.errors(term, placements, exceptions)
   end
 
   def plan_advisories(plan_id) do

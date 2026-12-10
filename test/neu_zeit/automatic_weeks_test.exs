@@ -106,4 +106,36 @@ defmodule NeuZeit.AutomaticWeeksTest do
     assert {:error, _} = ResultValidator.validate(plan.id, spec, result)
     assert Planning.list_placements(plan.id) == []
   end
+
+  test "board_data/1 reports automatic-weeks errors identically to check_plan/1" do
+    term = term_fixture(starts_on: ~D[2026-09-07], ends_on: ~D[2026-09-20])
+    session = session_fixture(term: term, automatic_weeks: true, week_mask: [1, 2])
+    plan = plan_fixture(term: term)
+    room = hd(session.course_component.allowed_rooms)
+
+    assert {:ok, placement} =
+             Planning.create_placement(%{
+               plan_id: plan.id,
+               session_id: session.id,
+               room_id: room.id,
+               day: 1,
+               slot: 1,
+               week_mask: [1]
+             })
+
+    assert {:ok, _term} = Catalog.add_excluded_date(term, ~D[2026-09-07])
+
+    expected = Planning.check_plan(plan.id)
+
+    assert [
+             %{
+               type: "automatic_meeting_date",
+               placement_ids: [placement_id],
+               date: ~D[2026-09-07]
+             }
+           ] = expected
+
+    assert placement_id == placement.id
+    assert Planning.board_data(plan.id).checks == expected
+  end
 end
