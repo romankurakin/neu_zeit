@@ -21,11 +21,31 @@ defmodule NeuZeit.Settings do
   def snapshot, do: Process.get({__MODULE__, :snapshot}) || get()
   def refresh, do: Process.put({__MODULE__, :snapshot}, get())
 
-  def timezones do
-    Repo.query!(
-      "SELECT name FROM pg_timezone_names WHERE name = 'UTC' OR (name LIKE '%/%' AND name NOT LIKE 'posix/%' AND name NOT LIKE 'right/%' AND name NOT LIKE 'SystemV/%') ORDER BY name"
-    ).rows
-    |> List.flatten()
+  @timezones_key {__MODULE__, :timezones}
+
+  def timezones, do: elem(load_timezones(), 0)
+
+  def valid_timezone?(zone) when is_binary(zone),
+    do: MapSet.member?(elem(load_timezones(), 1), zone)
+
+  def valid_timezone?(_zone), do: false
+
+  defp load_timezones do
+    case :persistent_term.get(@timezones_key, nil) do
+      nil ->
+        zones =
+          Repo.query!(
+            "SELECT name FROM pg_timezone_names WHERE name = 'UTC' OR (name LIKE '%/%' AND name NOT LIKE 'posix/%' AND name NOT LIKE 'right/%' AND name NOT LIKE 'SystemV/%') ORDER BY name"
+          ).rows
+          |> List.flatten()
+
+        entry = {zones, MapSet.new(zones)}
+        :persistent_term.put(@timezones_key, entry)
+        entry
+
+      entry ->
+        entry
+    end
   end
 
   def change(settings, attrs \\ %{}), do: Institution.changeset(settings, attrs)

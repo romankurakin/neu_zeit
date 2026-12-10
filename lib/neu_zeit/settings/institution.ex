@@ -16,7 +16,7 @@ defmodule NeuZeit.Settings.Institution do
     |> update_change(:name, fn value -> if value, do: String.trim(value), else: nil end)
     |> validate_length(:name, min: 1, max: 100)
     |> validate_change(:timezone, fn :timezone, zone ->
-      if zone in NeuZeit.Settings.timezones(),
+      if NeuZeit.Settings.valid_timezone?(zone),
         do: [],
         else: [timezone: "Choose a valid time zone."]
     end)

@@ -76,6 +76,30 @@ defmodule NeuZeitWeb.SettingsLiveTest do
     assert Settings.get().supported_locales == ["en", "ru"]
   end
 
+  test "caches pg_timezone_names in persistent_term so repeated lookups skip Postgres" do
+    # Warm the cache once.
+    zones = Settings.timezones()
+    assert "UTC" in zones
+    assert Settings.valid_timezone?("Europe/Berlin")
+    refute Settings.valid_timezone?("Invalid/Zone")
+
+    test_pid = self()
+    handler = "settings-timezone-cache-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      handler,
+      [:neu_zeit, :repo, :query],
+      fn _event, _measurements, meta, _config -> send(test_pid, {:query, meta.query}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    assert Settings.timezones() == zones
+    assert Settings.valid_timezone?("UTC")
+    refute_received {:query, _}
+  end
+
   test "term grid editor starts collapsed, saves one term and protects it after workload entry",
        %{conn: conn} do
     term = term_fixture()
