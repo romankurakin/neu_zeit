@@ -107,9 +107,10 @@ defmodule NeuZeit.Solver.OrToolsPort do
     end
   end
 
-  # Closing the port does not stop uv/python: it reads input from argv.
-  # Terminate the process explicitly. Rescue handles a process that exits
-  # between the receive timeout and the close call.
+  # Closing the port closes stdin, which triggers solve.py's EOF watchdog.
+  # Keep explicit process-tree termination as defense-in-depth for wrapper
+  # scripts or processes stuck before the watchdog starts. Rescue handles a
+  # process that exits between the receive timeout and the close call.
   defp terminate_port(port) do
     os_pid =
       case Port.info(port, :os_pid) do

@@ -139,7 +139,69 @@ defmodule NeuZeit.Solver.OrToolsPortTest do
       assert {:error, %{"ok" => false, "status" => "OUT_OF_MEMORY"}} =
                OrToolsPort.solve(spec, max_memory_mb: 1, timeout: 30_000)
     end
+
+    test "solver exits on stdin EOF when the owning BEAM task is brutally killed" do
+      pid_file = Path.join(System.tmp_dir!(), "neu_zeit_watchdog_#{Ecto.UUID.generate()}.pid")
+      solver_dir = Application.app_dir(:neu_zeit, "priv/solver")
+
+      script =
+        write_temp_script!("""
+        import os, sys, time
+        sys.path.insert(0, #{inspect(solver_dir)})
+        import solve
+        solve.start_parent_watchdog()
+        with open(#{inspect(pid_file)}, "w", encoding="utf-8") as fh:
+            fh.write(str(os.getpid()))
+        time.sleep(30)
+        """)
+
+      on_exit(fn ->
+        File.rm(script)
+        File.rm(pid_file)
+      end)
+
+      task =
+        Task.async(fn ->
+          OrToolsPort.solve(%{solver: %{time_limit: 30}},
+            script_path: script,
+            timeout: 30_000
+          )
+        end)
+
+      os_pid = wait_for_pid!(pid_file, 5_000)
+      # Brutally killing the BEAM task closes the Erlang Port without running
+      # OrToolsPort's terminate_port/1; solve.start_parent_watchdog must exit.
+      Task.shutdown(task, :brutal_kill)
+
+      assert wait_for_exit?(os_pid, 3_000)
+    end
   end
+
+  defp wait_for_pid!(path, remaining_ms) when remaining_ms > 0 do
+    case File.read(path) do
+      {:ok, content} when content != "" ->
+        String.trim(content)
+
+      _not_ready ->
+        Process.sleep(50)
+        wait_for_pid!(path, remaining_ms - 50)
+    end
+  end
+
+  defp wait_for_pid!(path, _remaining_ms), do: flunk("timed out waiting for PID file #{path}")
+
+  defp wait_for_exit?(os_pid, remaining_ms) when remaining_ms > 0 do
+    case System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true) do
+      {_out, 0} ->
+        Process.sleep(50)
+        wait_for_exit?(os_pid, remaining_ms - 50)
+
+      {_out, _nonzero} ->
+        true
+    end
+  end
+
+  defp wait_for_exit?(_os_pid, _remaining_ms), do: false
 
   defp write_temp_script!(source) do
     path = Path.join(System.tmp_dir!(), "neu_zeit_test_solver_#{Ecto.UUID.generate()}.py")

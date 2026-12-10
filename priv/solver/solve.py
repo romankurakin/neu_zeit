@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import os
 import resource
+import stat
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
 from itertools import combinations, pairwise, product
@@ -46,6 +48,25 @@ def restore_memory_limit(previous: tuple[int, int] | None) -> None:
     """Restore a previously saved RLIMIT_AS limit so error reporting can finish."""
     if previous is not None and hasattr(resource, "RLIMIT_AS"):
         resource.setrlimit(resource.RLIMIT_AS, previous)
+
+
+def start_parent_watchdog() -> None:
+    """Exit immediately if the parent closes our stdin pipe (e.g. Erlang Port close)."""
+    try:
+        if not stat.S_ISFIFO(os.fstat(0).st_mode):
+            return
+    except OSError:
+        return
+
+    def watch() -> None:
+        try:
+            while os.read(0, 1):
+                pass
+        except OSError:
+            pass
+        os._exit(143)
+
+    threading.Thread(target=watch, name="parent-eof-watchdog", daemon=True).start()
 
 
 def main() -> int:
@@ -2067,4 +2088,6 @@ def error_result(status: str, message: str, started: float):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        start_parent_watchdog()
     raise SystemExit(main())
