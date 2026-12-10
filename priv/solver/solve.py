@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
+import tempfile
 import time
 from collections import Counter
 from itertools import combinations, pairwise, product
@@ -19,8 +21,9 @@ else:
 
 
 def main() -> int:
-    """Load the spec, solve it and write one JSON result line to stdout."""
+    """Load the spec, solve it and write the JSON result."""
     started = time.monotonic()
+    output_path = sys.argv[2] if len(sys.argv) > 2 else None
 
     try:
         spec = load_spec()
@@ -36,9 +39,36 @@ def main() -> int:
     except (KeyError, TypeError, ValueError) as error:
         result = error_result("MODEL_INVALID", f"invalid solver spec: {error}", started)
 
-    json.dump(result, sys.stdout, separators=(",", ":"))
-    sys.stdout.write("\n")
+    write_result(result, output_path)
     return 0
+
+
+def write_result(result: dict, output_path: str | None) -> None:
+    """Write the JSON result atomically to output_path, or to stdout when omitted."""
+    if output_path is None:
+        json.dump(result, sys.stdout, separators=(",", ":"))
+        sys.stdout.write("\n")
+        return
+
+    directory = os.path.dirname(os.path.abspath(output_path))
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=directory,
+            prefix=".neu_zeit_solver_result_",
+            suffix=".tmp",
+            delete=False,
+        ) as temp_file:
+            temp_path = temp_file.name
+            json.dump(result, temp_file, separators=(",", ":"))
+            temp_file.write("\n")
+        os.replace(temp_path, output_path)
+        temp_path = None
+    finally:
+        if temp_path is not None and os.path.exists(temp_path):
+            os.unlink(temp_path)
 
 
 def load_spec() -> dict:

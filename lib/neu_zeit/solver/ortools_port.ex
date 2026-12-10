@@ -8,11 +8,20 @@ defmodule NeuZeit.Solver.OrToolsPort do
   @impl true
   def solve(spec, opts \\ []) do
     solver_dir = Keyword.get(opts, :solver_dir, Application.app_dir(:neu_zeit, "priv/solver"))
-    script_path = Path.join(solver_dir, "solve.py")
-    spec_path = write_spec!(spec)
+    script_path = Keyword.get(opts, :script_path, Path.join(solver_dir, "solve.py"))
+    {spec_path, result_path} = write_spec!(spec)
     timeout = Keyword.get(opts, :timeout, timeout_from_spec(spec))
 
-    args = ["run", "--locked", "--project", solver_dir, "python", script_path, spec_path]
+    args = [
+      "run",
+      "--locked",
+      "--project",
+      solver_dir,
+      "python",
+      script_path,
+      spec_path,
+      result_path
+    ]
 
     try do
       case run_command("uv", args, timeout) do
@@ -20,7 +29,7 @@ defmodule NeuZeit.Solver.OrToolsPort do
           timeout_error(timeout, output)
 
         {output, 0} ->
-          decode_output(output)
+          read_result(result_path, output)
 
         {output, status} ->
           Logger.error("solver exited with status #{status}: #{output}")
@@ -34,20 +43,20 @@ defmodule NeuZeit.Solver.OrToolsPort do
       end
     after
       File.rm(spec_path)
+      File.rm(result_path)
     end
   rescue
     error -> {:error, Exception.message(error)}
   end
 
   defp write_spec!(spec) do
-    path =
-      Path.join(
-        System.tmp_dir!(),
-        "neu_zeit_solver_#{Ecto.UUID.generate()}.json"
-      )
+    run_id = Ecto.UUID.generate()
+    tmp_dir = System.tmp_dir!()
+    spec_path = Path.join(tmp_dir, "neu_zeit_solver_#{run_id}.spec.json")
+    result_path = Path.join(tmp_dir, "neu_zeit_solver_#{run_id}.result.json")
 
-    File.write!(path, Jason.encode!(spec), [:exclusive])
-    path
+    File.write!(spec_path, Jason.encode!(spec), [:exclusive])
+    {spec_path, result_path}
   end
 
   defp run_command(command, args, timeout) do
@@ -132,35 +141,39 @@ defmodule NeuZeit.Solver.OrToolsPort do
      }}
   end
 
-  def decode_output(output) do
-    case Jason.decode(output) do
-      {:ok, result} ->
+  def read_result(result_path, process_output \\ "") do
+    case File.read(result_path) do
+      {:ok, content} ->
+        decode_result(content, process_output)
+
+      {:error, reason} ->
+        Logger.error(
+          "solver did not produce a readable result file (#{inspect(reason)}): #{process_output}"
+        )
+
+        {:error,
+         %{
+           "status" => "PROTOCOL_ERROR",
+           "error" => "solver did not produce a result file",
+           "output" => process_output
+         }}
+    end
+  end
+
+  def decode_result(content, process_output \\ "") do
+    case Jason.decode(content) do
+      {:ok, result} when is_map(result) ->
         decoded_result(result)
 
-      {:error, _error} ->
-        output
-        |> String.split("\n", trim: true)
-        |> Enum.reverse()
-        |> Enum.find_value(fn line ->
-          case Jason.decode(line) do
-            {:ok, result} when is_map(result) -> {:ok, result}
-            _ -> nil
-          end
-        end)
-        |> case do
-          {:ok, result} ->
-            decoded_result(result)
+      _invalid ->
+        Logger.error("solver produced undecodable result: #{content} (log: #{process_output})")
 
-          nil ->
-            Logger.error("solver produced undecodable output: #{output}")
-
-            {:error,
-             %{
-               "status" => "PROTOCOL_ERROR",
-               "error" => "solver produced invalid JSON",
-               "output" => output
-             }}
-        end
+        {:error,
+         %{
+           "status" => "PROTOCOL_ERROR",
+           "error" => "solver produced invalid JSON",
+           "output" => process_output
+         }}
     end
   end
 

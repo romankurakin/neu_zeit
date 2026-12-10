@@ -5,36 +5,116 @@ defmodule NeuZeit.Solver.OrToolsPortTest do
 
   alias NeuZeit.Solver.OrToolsPort
 
-  describe "decode_output/1" do
+  describe "decode_result/2 and read_result/2" do
     test "decodes a bare JSON result" do
       assert {:ok, %{"ok" => true, "status" => "OPTIMAL"}} =
-               OrToolsPort.decode_output(~s({"ok":true,"status":"OPTIMAL"}\n))
-    end
-
-    test "tolerates uv/Python stderr noise around the JSON result" do
-      output = """
-      Installed 12 packages in 1.2s
-      warning: `VIRTUAL_ENV` does not match the project environment path
-      {"ok":true,"status":"OPTIMAL","assignment":{}}
-      """
-
-      assert {:ok, %{"ok" => true, "status" => "OPTIMAL"}} = OrToolsPort.decode_output(output)
+               OrToolsPort.decode_result(~s({"ok":true,"status":"OPTIMAL"}\n))
     end
 
     test "returns solver error payloads as errors" do
       assert {:error, %{"ok" => false, "status" => "INFEASIBLE"}} =
-               OrToolsPort.decode_output(~s({"ok":false,"status":"INFEASIBLE"}))
+               OrToolsPort.decode_result(~s({"ok":false,"status":"INFEASIBLE"}))
     end
 
-    test "reports undecodable output as a protocol error with the raw output" do
+    test "reports invalid JSON result as a protocol error and logs process output" do
       log =
         capture_log(fn ->
-          assert {:error, %{"status" => "PROTOCOL_ERROR", "output" => "Traceback: boom"}} =
-                   OrToolsPort.decode_output("Traceback: boom")
+          assert {:error, %{"status" => "PROTOCOL_ERROR", "output" => "stderr note"}} =
+                   OrToolsPort.decode_result("not json", "stderr note")
         end)
 
       assert log =~ "undecodable"
+      assert log =~ "stderr note"
     end
+
+    test "reports a missing result file as a protocol error and logs process output" do
+      missing = Path.join(System.tmp_dir!(), "neu_zeit_missing_#{Ecto.UUID.generate()}.json")
+
+      log =
+        capture_log(fn ->
+          assert {:error, %{"status" => "PROTOCOL_ERROR", "output" => "uv warning"}} =
+                   OrToolsPort.read_result(missing, "uv warning")
+        end)
+
+      assert log =~ "result file"
+      assert log =~ "uv warning"
+    end
+  end
+
+  describe "result file protocol" do
+    test "decodes the result file even when the solver prints noise and fake JSON to stdout" do
+      script =
+        write_temp_script!("""
+        import json, sys
+        print("noisy stdout line")
+        print(json.dumps({"ok": False, "status": "FAKE_STDOUT"}))
+        print("noisy stderr line", file=sys.stderr)
+        with open(sys.argv[2], "w", encoding="utf-8") as fh:
+            json.dump({"ok": True, "status": "OPTIMAL", "assignment": {}}, fh)
+        """)
+
+      on_exit(fn -> File.rm(script) end)
+
+      assert {:ok, %{"ok" => true, "status" => "OPTIMAL", "assignment" => %{}}} =
+               OrToolsPort.solve(%{solver: %{time_limit: 1}},
+                 script_path: script,
+                 timeout: 30_000
+               )
+    end
+
+    test "reports PROTOCOL_ERROR when the solver exits 0 without writing the result file" do
+      script =
+        write_temp_script!("""
+        import sys
+        print("nothing written", file=sys.stderr)
+        """)
+
+      on_exit(fn -> File.rm(script) end)
+
+      log =
+        capture_log(fn ->
+          assert {:error, %{"status" => "PROTOCOL_ERROR", "output" => output}} =
+                   OrToolsPort.solve(%{solver: %{time_limit: 1}},
+                     script_path: script,
+                     timeout: 30_000
+                   )
+
+          assert output =~ "nothing written"
+        end)
+
+      assert log =~ "nothing written"
+    end
+
+    test "reports PROTOCOL_ERROR when the result file contains invalid JSON" do
+      script =
+        write_temp_script!("""
+        import sys
+        print("corrupt output log", file=sys.stderr)
+        with open(sys.argv[2], "w", encoding="utf-8") as fh:
+            fh.write("{not valid")
+        """)
+
+      on_exit(fn -> File.rm(script) end)
+
+      log =
+        capture_log(fn ->
+          assert {:error, %{"status" => "PROTOCOL_ERROR", "output" => output}} =
+                   OrToolsPort.solve(%{solver: %{time_limit: 1}},
+                     script_path: script,
+                     timeout: 30_000
+                   )
+
+          assert output =~ "corrupt output log"
+        end)
+
+      assert log =~ "corrupt output log"
+    end
+  end
+
+  defp write_temp_script!(source) do
+    path = Path.join(System.tmp_dir!(), "neu_zeit_test_solver_#{Ecto.UUID.generate()}.py")
+    File.write!(path, source)
+    path
   end
 
   test "runs the uv-managed solver contract" do

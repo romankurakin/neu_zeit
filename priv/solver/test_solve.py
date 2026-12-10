@@ -742,6 +742,20 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(first["objective"], second["objective"])
         self.assertEqual(first["assignment"], second["assignment"])
 
+    def test_write_result_writes_atomically_without_leaving_temp_files(self):
+        import json
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = os.path.join(directory, "result.json")
+            payload = {"ok": True, "status": "OPTIMAL", "assignment": {}}
+            solve.write_result(payload, output_path)
+
+            self.assertEqual(os.listdir(directory), ["result.json"])
+            with open(output_path, encoding="utf-8") as fh:
+                self.assertEqual(json.load(fh), payload)
+
 
 class EnumerationTests(unittest.TestCase):
     def test_small_models_match_exhaustive_search(self):
