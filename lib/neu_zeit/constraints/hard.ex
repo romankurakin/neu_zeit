@@ -164,7 +164,15 @@ defmodule NeuZeit.Constraints.Hard do
         %{slot_profile_id: nil} ->
           []
 
-        %{slot_profile: %{cells: cells}} ->
+        %{slot_profile: %Ecto.Association.NotLoaded{}} ->
+          raise ArgumentError,
+                "session.slot_profile must be preloaded before checking hard constraints"
+
+        %{slot_profile: %{cells: %Ecto.Association.NotLoaded{}}} ->
+          raise ArgumentError,
+                "session.slot_profile.cells must be preloaded before checking hard constraints"
+
+        %{slot_profile: %{cells: cells}} when is_list(cells) ->
           if Enum.any?(cells, &(&1.day == placement.day and &1.slot == placement.slot)) do
             []
           else
@@ -177,8 +185,9 @@ defmodule NeuZeit.Constraints.Hard do
             ]
           end
 
-        _session_without_loaded_profile ->
-          []
+        _other ->
+          raise ArgumentError,
+                "session.slot_profile.cells must be preloaded before checking hard constraints"
       end
     end)
   end
@@ -186,6 +195,14 @@ defmodule NeuZeit.Constraints.Hard do
   defp teacher_availability_errors(placements) do
     Enum.flat_map(placements, fn placement ->
       case placement.session do
+        %{teacher: %Ecto.Association.NotLoaded{}} ->
+          raise ArgumentError,
+                "session.teacher must be preloaded before checking hard constraints"
+
+        %{teacher: %{availability_cells: %Ecto.Association.NotLoaded{}}} ->
+          raise ArgumentError,
+                "session.teacher.availability_cells must be preloaded before checking hard constraints"
+
         %{teacher: %{availability_cells: cells}} when is_list(cells) ->
           term_cells = Enum.filter(cells, &(&1.term_id == placement.term_id))
 
@@ -209,8 +226,9 @@ defmodule NeuZeit.Constraints.Hard do
             ]
           end
 
-        _session_without_loaded_availability ->
-          []
+        _other ->
+          raise ArgumentError,
+                "session.teacher.availability_cells must be preloaded before checking hard constraints"
       end
     end)
   end
@@ -285,12 +303,18 @@ defmodule NeuZeit.Constraints.Hard do
       right.slot < left.slot + duration_slots(left)
   end
 
-  defp duration_slots(%{duration_slots: duration}) when is_integer(duration), do: duration
-
-  defp duration_slots(%{session: %{duration_slots: duration}}) when is_integer(duration),
+  defp duration_slots(%{duration_slots: duration}) when is_integer(duration) and duration > 0,
     do: duration
 
-  defp duration_slots(_placement), do: 1
+  defp duration_slots(%{session: %{duration_slots: duration}})
+       when is_integer(duration) and duration > 0,
+       do: duration
+
+  defp duration_slots(placement) do
+    raise ArgumentError,
+          "placement duration_slots must be a positive integer, got: #{inspect(placement.duration_slots)}"
+  end
+
   defp ids(left, right), do: [left.id, right.id]
 
   defp pairs([]), do: []
