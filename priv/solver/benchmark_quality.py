@@ -6,15 +6,15 @@ bounds. The weighted reference changes priorities and is not a production mode.
 
 import argparse
 import copy
-import json
 import hashlib
+import json
 import platform
-import ortools
 import time
 from collections import defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
+import ortools
 import solve
 from ortools.sat.python import cp_model
 
@@ -212,7 +212,7 @@ def run(spec, budget, reference=False):
         assert objective.scaling_factor == 1
         full = sum(
             coef * model.get_int_var_from_proto_index(index)
-            for index, coef in zip(objective.vars, objective.coeffs)
+            for index, coef in zip(objective.vars, objective.coeffs, strict=True)
         ) + int(objective.offset)
         model.minimize(full + sum(capture["active"]))
     solver = original_configure(

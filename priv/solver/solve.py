@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import sys
 import time
-from itertools import combinations, product
 from collections import Counter
+from itertools import combinations, pairwise, product
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -44,7 +44,7 @@ def main() -> int:
 def load_spec() -> dict:
     """Read JSON from the path in argv, or from stdin when no path is given."""
     if len(sys.argv) > 1:
-        with open(sys.argv[1], "r", encoding="utf-8") as spec_file:
+        with open(sys.argv[1], encoding="utf-8") as spec_file:
             return json.load(spec_file)
 
     return json.load(sys.stdin)
@@ -808,7 +808,7 @@ def forced_conflict_candidates(spec, deadline):
     fixed = normalize_placements(spec["fixed"], slots)
     excluded = normalize_excluded_cells(spec.get("excluded_cells", []))
     forced, forced_weeks = {}, {}
-    for raw, session in zip(spec["sessions"], sessions):
+    for raw, session in zip(spec["sessions"], sessions, strict=True):
         if time.monotonic() > deadline:
             return
         sid = session["id"]
@@ -1237,7 +1237,7 @@ def conflict_model(spec, relax_starts=True, deadline=None):
                 kind,
                 str(rule["id"]),
                 members,
-                lambda _session, start, _room: start not in starts,
+                lambda _session, start, _room, starts=starts: start not in starts,
             )
         elif kind == "teacher_availability":
             cells = flat_cells(rule["cells"], slots_per_day)
@@ -1247,7 +1247,7 @@ def conflict_model(spec, relax_starts=True, deadline=None):
                     kind,
                     str(rule["id"]),
                     members,
-                    lambda session, start, _room: any(
+                    lambda session, start, _room, cells=cells: any(
                         start + offset not in cells
                         for offset in range(session["duration_slots"])
                     ),
@@ -1647,7 +1647,7 @@ def automatic_workload_terms(model, x, sessions, weight, existing_ids):
                 )
                 for sid in sorted(ids)
             ]
-            for left, right in zip(orders, orders[1:]):
+            for left, right in pairwise(orders):
                 model.add(left <= right)
     return terms
 
@@ -1956,7 +1956,9 @@ def slot_to_day_slot(slot_index, slots_per_day, room):
 
 def candidate_rooms(session):
     """Return physical room IDs, or one roomless candidate for an online session."""
-    return [None] if session.get("delivery_mode") == "online" else session["allowed_rooms"]
+    return (
+        [None] if session.get("delivery_mode") == "online" else session["allowed_rooms"]
+    )
 
 
 def normalize_room(room):

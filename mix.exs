@@ -87,7 +87,8 @@ defmodule NeuZeit.MixProject do
       ],
       lint: [
         "assets.lint",
-        "cmd uv run --locked --project priv/solver ruff check --config priv/solver/pyproject.toml priv/solver"
+        "cmd uv run --locked --project priv/solver ruff check --config priv/solver/pyproject.toml priv/solver",
+        "cmd uv run --locked --project priv/solver ruff format --check --config priv/solver/pyproject.toml priv/solver"
       ],
       precommit: [
         "compile --warnings-as-errors",

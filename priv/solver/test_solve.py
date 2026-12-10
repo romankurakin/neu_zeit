@@ -190,7 +190,11 @@ class WarmStartTests(unittest.TestCase):
 
         self.assertEqual(set(assignment), {"a"})
         hints = dict(
-            zip(model.proto.solution_hint.vars, model.proto.solution_hint.values)
+            zip(
+                model.proto.solution_hint.vars,
+                model.proto.solution_hint.values,
+                strict=True,
+            )
         )
         self.assertEqual(
             set(hints), {var.index for (sid, _, _), var in x.items() if sid == "a"}
@@ -286,6 +290,7 @@ class WarmStartTests(unittest.TestCase):
                         for index, value in zip(
                             model.proto.solution_hint.vars,
                             model.proto.solution_hint.values,
+                            strict=True,
                         )
                     ]
                 )
@@ -490,7 +495,10 @@ class SearchTests(unittest.TestCase):
             {None},
         )
         self.assertEqual(
-            {(assignment["day"], assignment["slot"]) for assignment in result["assignment"].values()},
+            {
+                (assignment["day"], assignment["slot"])
+                for assignment in result["assignment"].values()
+            },
             {(1, 1)},
         )
 
@@ -544,9 +552,11 @@ class SearchTests(unittest.TestCase):
 
     def test_second_phase_is_skipped_when_the_shared_budget_is_used_up(self):
         first = FixedSearch({"a": 0, "b": 1})
-        with patch.object(solve, "configured_solver", return_value=first) as configured:
-            with patch.object(solve.time, "monotonic", side_effect=[0.0, 3.0, 3.0]):
-                result = solve.cp_sat_solve(small_spec(), 0.0)
+        with (
+            patch.object(solve, "configured_solver", return_value=first) as configured,
+            patch.object(solve.time, "monotonic", side_effect=[0.0, 3.0, 3.0]),
+        ):
+            result = solve.cp_sat_solve(small_spec(), 0.0)
         self.assertEqual(configured.call_count, 1)
         self.assertTrue(result["ok"])
         self.assertEqual(result["status"], "FEASIBLE")
@@ -755,14 +765,14 @@ class EnumerationTests(unittest.TestCase):
                         continue
                     cost = sum(
                         4
-                        for s, p in zip(sessions, positions)
+                        for s, p in zip(sessions, positions, strict=True)
                         if 1 in s["weeks"] and p[0] == 1
                     )
                     for week in [1, 2]:
                         for day in [1, 2]:
                             active = [
                                 (s, p)
-                                for s, p in zip(sessions, positions)
+                                for s, p in zip(sessions, positions, strict=True)
                                 if week in s["weeks"] and p[0] == day
                             ]
                             buildings = {p[2] for _, p in active}
