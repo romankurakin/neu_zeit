@@ -62,7 +62,7 @@ export SMTP_HOST=smtp.example.com SMTP_PORT=587 SMTP_USERNAME=you@example.com MA
 read -rs SMTP_PASSWORD && export SMTP_PASSWORD
 ```
 
-Values must be printable ASCII without `'` or `\`. Deploy passes them through the private artifacts bucket into `/opt/neu-zeit/application.env`, beside the generated `API_TOKEN` for `/api`. Repeat deploys add only names the file lacks; existing values stay, including an emptied `API_TOKEN`, which closes the API. Deploy starts new containers when the file changed, even for the same revision. To change or clear a value, edit the file in the root shell of `bash deploy/oracle/demo.sh console`, then deploy. The same shell shows the token: `grep API_TOKEN /opt/neu-zeit/application.env`.
+Values must be printable ASCII without `'` or `\`. Deploy passes them through the private artifacts bucket into `/opt/neu-zeit/application.env`, beside the generated `API_TOKEN` for `/api`. Repeat deploys add only names the file lacks; existing values stay, including an emptied `API_TOKEN`, which closes the API. Deploy starts new containers when the file changed, even for the same revision, except on servers created before sign-in. To change or clear a value, edit the file in the root shell of `bash deploy/oracle/demo.sh console`, then deploy. The same shell shows the token: `grep API_TOKEN /opt/neu-zeit/application.env`.
 
 Without SMTP, `console --tool sign-in-link` prints a link for `ADMIN_EMAIL` that works once, for 15 minutes. It runs `bin/sign-in-link` in the live application container through Bastion, so the link appears only in your terminal; Run Command output would keep it in Oracle's command history.
 
@@ -76,11 +76,23 @@ sed -i 's|/terms|/health|' host.py compose.application.yaml
 
 Then deploy with `ADMIN_EMAIL` set. Those servers lack `--tool sign-in-link`; in their shell console, run `docker exec "$(docker ps -q --filter label=com.docker.compose.service=application)" /app/bin/sign-in-link`.
 
+Their `host.py` also skips a deploy of the running revision, so later changes to `application.env` reach the application only with the next revision. To apply them now, recreate the live container in the `console` shell:
+
+```sh
+cd /opt/neu-zeit
+slot=$(python3 -c 'import json; print(json.load(open("current.json"))["slot"])')
+revision=$(python3 -c 'import json; print(json.load(open("current.json"))["revision"])')
+if [ "$slot" = blue ]; then port=4001; else port=4002; fi
+REVISION=$revision APP_PORT=$port docker compose -f compose.application.yaml --project-name "neu_zeit_$slot" up -d --wait --wait-timeout 180 --force-recreate application
+```
+
+The application is unavailable while the container restarts.
+
 ## Limits and backups
 
 The configuration uses two E2.1.Micro servers (1 GB each), two 50 GB disks, private buckets and free Bastion. Each host has 2 GB of swap on its existing disk; builds are slower on Micro. HTTP/HTTPS are public; PostgreSQL accepts only the application. The database has a public IP for outbound downloads, with no public ingress.
 
-New application servers set `SOLVER_MAX_MEMORY_MB=1536` in `compose.application.yaml` so the solver stops with an error before it can trigger the Linux OOM killer. Existing hosts do not get Compose file changes on redeploy; to enable the same cap, append `SOLVER_MAX_MEMORY_MB='1536'` to `/opt/neu-zeit/application.env` in the `console` shell and deploy again.
+New application servers set `SOLVER_MAX_MEMORY_MB=1536` in `compose.application.yaml` so the solver stops with an error before it can trigger the Linux OOM killer. Existing hosts do not get Compose file changes on redeploy; to enable the same cap, append `SOLVER_MAX_MEMORY_MB='1536'` to `/opt/neu-zeit/application.env` in the `console` shell and deploy again. On servers created before sign-in, deploy a new revision or recreate the container as described in [Sign-in](#sign-in).
 
 PostgreSQL dumps run daily and before deployment. Seven daily slots, at most 1 GiB each, bound storage; oversized backups fail. Restore with `pg_restore`. Check `systemctl status neu-zeit-backup.service` in the database console. Container logs rotate at three 10 MB files per container; deployment logs are in `/opt/neu-zeit/operation.log`.
 
